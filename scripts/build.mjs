@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } fr
 import { byTry, markOf } from './lib/week.mjs';
 const SITE = (process.env.SITE_URL || 'http://localhost:5180').replace(/\/$/, ''); // public address, for share pictures and the sitemap
 if (process.argv.includes('--release') && !/^https:\/\//.test(process.env.SITE_URL || '')) { console.error('SITE_URL must be the public https address for a release build.'); process.exit(1); }
-const ROOT = process.env.SITE_ROOT || '/', NAME = '저장 리허설', TAG = '무료 편집 도구, 5초로 미리 저장해 보기';
+const ROOT = process.env.SITE_ROOT || '/', NAME = '저장 리허설', TAG = '무료 편집 앱, 5초로 미리 저장해 보기';
 const { tools, checked } = JSON.parse(readFileSync('data/tools.json', 'utf8'));
 const week = JSON.parse(readFileSync('data/week.json', 'utf8'));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,79 +11,84 @@ rmSync('dist', { recursive: true, force: true }); mkdirSync('dist', { recursive:
 cpSync('static', 'dist', { recursive: true });
 for (const f of ['style.css', 'app.js', 'analyze.js']) cpSync('src/' + f, 'dist/' + f);
 const cards = [], urls = [];
-function page(path, title, desc, body, script = '', card = title.split(' | ')[0]) {
+function page(path, title, desc, body, script = '', card = title.split(' | ')[0], hero = '', extra = '') {
   const og = `og/${path ? path.replace(/\/$/, '').replaceAll('/', '-') : 'home'}.png`; cards.push({ file: og, text: card }); urls.push(path);
   mkdirSync('dist/' + path, { recursive: true });
   writeFileSync(`dist/${path}index.html`, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}/${path}"><link rel="canonical" href="${SITE}/${path}">
 ${existsSync('static/' + og) ? `<meta property="og:image" content="${SITE}/${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath fill='%23808080' d='M0 0h16v9H0z'/%3E%3Cpath fill='%23fff' d='M5 3h6v3H5z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath fill='%23111216' d='M0 -4h16v17H0z'/%3E%3Ccircle cx='8' cy='4.500' r='3' fill='none' stroke='%23ff6b61' stroke-width='1.500'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111216">
 <link rel="stylesheet" href="${ROOT}style.css"></head><body>
-<header class="bar"><b><a href="${ROOT}">${NAME}</a><small>${TAG}</small></b><nav><a href="${ROOT}questions/">AI 답에 나온 도구</a><a href="${ROOT}tools/">도구별 안내</a><a href="${ROOT}method/">판정 방법</a></nav></header>
-<main>${body}</main>
-<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, ${esc(week.week_start)} 주 측정. 답변 수는 저장 리허설이 직접 셌고 GenRank 점수가 아닙니다. 공식 안내 확인일 ${checked}. 만든 곳 Backoffice Kit. 이 사이트는 GenRank.com과 소개한 도구의 회사들이 만들거나 보증하지 않습니다.</p></footer>
+<header class="bar"><b><a href="${ROOT}">${NAME}</a></b><nav><a href="${ROOT}questions/">AI 추천 앱</a><a href="${ROOT}tools/">앱별 워터마크</a><a href="${ROOT}method/">확인 방법</a></nav></header>
+${hero}<main>${extra ? body.replace('<section id="past"', extra + '<section id="past"') : body}</main>
+<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, ${esc(week.week_start)} 주 측정. 답변 수는 저장 리허설이 직접 센 것이고 GenRank 점수가 아니에요. 홈페이지 설명은 ${checked}에 읽었어요. 만든 곳 Backoffice Kit. GenRank.com이나 소개한 앱의 회사가 만들거나 보증하는 사이트가 아니에요.</p></footer>
 ${script}</body></html>`);
 }
-const LEVEL = { stated: '공식 페이지에 적혀 있음', inferred: '공식 페이지에서 추정', unclear: '적혀 있지만 뜻이 분명하지 않음', unstated: '읽은 페이지에 적혀 있지 않음' };
-const MARK = { yes: '있다고 안내', no: '없다고 안내', unclear: '분명하지 않음', unstated: '안내를 못 찾음' };
+const LEVEL = { stated: '홈페이지에 적혀 있어요', inferred: '홈페이지 글을 보고 짐작했어요', unclear: '적혀 있지만 뜻이 애매해요', unstated: '찾아본 페이지에는 없어요' };
+const MARK = { yes: '있다고 해요', no: '없다고 해요', unclear: '애매해요', unstated: '설명이 없어요' };
+const cls = m => ({ yes: 'yes', no: 'no' }[m] || 'ask');
+const byMark = l => [...l].sort((a, b) => !!a.paid - !!b.paid || !!b.tried - !!a.tried || ['no', 'unclear', 'unstated', 'yes'].indexOf(a.mark) - ['no', 'unclear', 'unstated', 'yes'].indexOf(b.mark));
 const clear = t => ['yes', 'no'].includes(markOf(t, tools));
 const guide = slug => tools.find(t => t.slug === slug);
-const triedLine = t => t?.tried ? `${t.tried.date}에 ${t.tried.app}로 직접 저장: ${t.tried.found}` : '';
-const trial = t => t.tried ? `<h2>직접 저장해 본 결과</h2><p class="sub">아무것도 고치지 않고 검사 영상을 저장했습니다. ${esc(t.tried.found)}.</p>
-<dl class="v"><div><dt>워터마크</dt><dd>${esc(t.tried.mark)}</dd></div><div><dt>해상도</dt><dd>${esc(t.tried.size)}</dd></div><div><dt>덧붙은 장면</dt><dd>${esc(t.tried.extra)}</dd></div><div><dt>소리</dt><dd>${esc(t.tried.audio)}</dd></div><div><dt>저장한 날</dt><dd>${esc(t.tried.date)}</dd></div><div><dt>쓴 앱</dt><dd>${esc(t.tried.app)}, ${esc(t.tried.account)}</dd></div><div><dt>저장 설정</dt><dd>${esc(t.tried.settings)}</dd></div></dl>
-<p class="note" style="margin-top:14px">한 번 저장한 결과입니다. ${esc(t.tried.limit)}</p>` : '';
+const day = d => { const [, m, n] = d.split('-').map(Number); return `${m}월 ${n}일`; };
+const triedLine = t => t?.tried ? `직접 저장해 봤어요(${day(t.tried.date)}): ${t.tried.found}` : '';
+const trial = t => t.tried ? `<h2>저희가 직접 저장해 봤어요</h2><div class="verdict good"><h2>${esc(t.tried.found)}</h2><p>5초 영상을 아무것도 고치지 않고 저장한 결과예요.</p></div>
+<dl class="v"><div><dt>워터마크</dt><dd>${esc(t.tried.mark)}</dd></div><div><dt>화질</dt><dd>${esc(t.tried.size)} 그대로</dd></div><div><dt>추가된 장면</dt><dd>${esc(t.tried.extra)}</dd></div><div><dt>소리</dt><dd>${esc(t.tried.audio)}</dd></div><div><dt>해 본 날</dt><dd>${esc(t.tried.date)}</dd></div><div><dt>쓴 앱</dt><dd>${esc(t.tried.app)}, ${esc(t.tried.account)}</dd></div><div><dt>저장 설정</dt><dd>${esc(t.tried.settings)}</dd></div></dl>
+<p class="note">딱 한 번 저장해 본 결과예요. ${esc(t.tried.limit)}</p>` : '';
 const kind = t => t.paid ? '체험판' : '무료판';
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
 const go = (t, q) => `${ROOT}?${q ? `q=${q.slug}&amp;` : ''}tool=${encodeURIComponent(t.guide || t.name)}`;
-const GROUPS = [['no', '워터마크가 없다고 안내하는 도구', '안내와 실제가 같은지 한 번만 확인하면 됩니다.'], ['ask', '안내만으로는 알 수 없는 도구', '공식 페이지를 읽었지만 분명한 답이 없었습니다. 먼저 저장해 보세요.'], ['yes', '무료판에 워터마크가 있다고 안내하는 도구', '무료로 끝낼 생각이라면 다른 도구부터 해 보세요.'], ['unread', '공식 안내를 아직 읽지 않은 도구', '영상 편집 도구가 아닌 것도 섞여 있을 수 있습니다.']];
+const GROUPS = [['no', '워터마크가 없다고 하는 앱', '정말 그런지 한 번만 저장해 보면 돼요.'], ['ask', '설명만 봐서는 모르겠는 앱', '홈페이지를 읽어 봤지만 확실한 답이 없었어요. 먼저 저장해 보세요.'], ['yes', '무료로 쓰면 워터마크가 있다는 앱', '무료로 끝까지 만들 생각이라면 다른 앱부터 써 보세요.'], ['unread', '아직 저희가 알아보지 않은 앱', '영상 편집 앱이 아닌 것도 섞여 있을 수 있어요.']];
 const group = t => { const m = markOf(t, tools); return m === 'unclear' || m === 'unstated' ? 'ask' : m; };
-const lists = (list, q) => GROUPS.map(([k, h, p]) => { const l = byTry(list, tools).filter(t => group(t) === k); return l.length ? `<h2>${h}</h2><p>${p}</p><ul class="tl">${l.map(t => `<li><div><b>${t.guide ? `<a href="${ROOT}tools/${t.guide}/">${esc(t.name)}</a>` : esc(t.name)}</b><span>AI 답 ${q.answers}개 중 ${t.answers}개에 나옴${t.url ? `, <a href="${t.url}" rel="noopener">GenRank.com에서 보기</a>` : ''}</span>${t.guide && guide(t.guide).paid ? `<span>${esc(guide(t.guide).paid)}</span>` : ''}${t.guide && guide(t.guide).tried ? `<span>${esc(triedLine(guide(t.guide)))}</span>` : ''}</div><a class="btn plain" href="${go(t, q)}">검사하기</a></li>`).join('')}</ul>` : ''; }).join('');
-const fact = q => { const read = q.tools.filter(t => t.guide), ok = read.filter(clear); return `AI가 이름을 댄 것은 ${q.tools.length}개입니다. 이 가운데 ${read.length}개의 공식 페이지를 읽었고, 무료판 워터마크가 있는지 없는지 분명히 적힌 것은 ${ok.length}개였습니다.`; };
+const lists = (list, q) => GROUPS.map(([k, h, p]) => { const l = byTry(list, tools).filter(t => group(t) === k); return l.length ? `<h2>${h}</h2><p>${p}</p><ul class="tl">${l.map(t => `<li><div><b>${t.guide ? `<a href="${ROOT}tools/${t.guide}/">${esc(t.name)}</a>` : esc(t.name)}</b>${t.guide && guide(t.guide).tried ? `<em class="no">${esc(triedLine(guide(t.guide)))}</em>` : ''}${t.guide && guide(t.guide).paid ? `<em class="ask">${esc(guide(t.guide).paid)}</em>` : ''}<span>AI 답 ${q.answers}개 중 ${t.answers}개에 나왔어요${t.url ? `. <a href="${t.url}" rel="noopener">GenRank.com에서 보기</a>` : ''}</span></div><a class="btn plain" href="${go(t, q)}">확인하기</a></li>`).join('')}</ul>` : ''; }).join('');
+const fact = q => { const read = q.tools.filter(t => t.guide), ok = read.filter(clear); return `AI가 추천한 앱은 ${q.tools.length}개예요. 그중 ${read.length}개의 홈페이지를 읽어 봤는데, 무료로 쓸 때 워터마크가 있는지 확실히 적어 둔 앱은 ${ok.length}개뿐이었어요.`; };
 const top = week.tools[0], topAsk = group(top) === 'ask';
-const DATA = { answers: week.answers, tools: tools.map(({ slug, name, source, mark, paid }) => ({ slug, name, source, mark, paid })), all: byTry(week.tools, tools), qs: week.questions.map(q => ({ slug: q.slug, text: q.text, answers: q.answers, tools: byTry(q.tools, tools) })) };
-page('', `${NAME}: ${TAG}`, '5초짜리 검사 영상을 무료 편집 프로그램으로 저장해 보면 워터마크, 해상도, 덧붙은 장면, 소리를 바로 확인합니다.', `
-<h1>다 만든 뒤에 워터마크를 만나지 않으려면, 저장부터 해 보세요.</h1>
-<p class="sub">무료 편집 프로그램을 깔았다면 본작업 전에 5초짜리 검사 영상을 한 번 저장해 보세요. 저장된 파일에 무엇이 달라졌는지 찾아 드립니다.</p>
-${topAsk ? `<p class="fact">이번 주 AI 답 ${week.answers}개 가운데 ${top.answers}개에 ${josa(esc(top.name), '이', '가')} 나왔습니다. 그런데 무료판에 워터마크가 붙는지는 공식 안내만 읽어서는 분명하지 않습니다. ${guide(top.guide).tried ? `그래서 직접 저장해 봤습니다. <a href="${ROOT}tools/${top.guide}/">${esc(top.name)} 저장 결과 보기</a>` : `<a href="${ROOT}tools/${top.guide}/">${esc(top.name)} 안내 보기</a>`}</p>` : ''}
-<ol class="steps">
-<li><i>1</i><div><h3>무엇을 하려고 하나요</h3><p>AI에게 많이 묻는 질문입니다. 고르면 AI 답에 나온 도구를 보여 드립니다. 이미 정한 도구가 있으면 건너뛰세요.</p>
-<div class="qs">${week.questions.map(q => `<label><input type="radio" name="q" value="${q.slug}"><span>${esc(q.text)}</span></label>`).join('')}</div>
-<div id="picks" aria-live="polite"><p class="note">질문마다 따로 볼 수도 있습니다: <a href="${ROOT}questions/">AI 답에 나온 도구</a></p></div></div></li>
-<li><i>2</i><div><h3>검사 영상 받기</h3><p>5초, 1920x1080, 회색 화면입니다.</p><a class="btn" href="${ROOT}check-clip.mp4" download="check-clip.mp4">검사 영상 받기</a></div></li>
-<li id="save"><i>3</i><div><h3>쓰려는 도구에서 그대로 저장하기</h3><p>프로젝트를 가로 16:9로 두고, 아무것도 고치지 말고 무료판으로 MP4 저장을 하세요.</p>
-<label class="row">도구 <select id="tool"><option value="">고르지 않음</option>${tools.map(t => `<option>${esc(t.name)}</option>`).join('')}${week.tools.filter(t => !t.guide).map(t => `<option>${esc(t.name)}</option>`).join('')}<option>다른 도구</option></select></label></div></li>
-<li><i>4</i><div><h3>저장된 파일 넣기</h3><p>파일은 이 기기 안에서만 읽습니다. 어디로도 보내지 않습니다.</p>
-<label class="drop" id="drop"><input type="file" id="file" accept="video/*" aria-label="저장된 영상 파일"></label>
-<p class="note" style="margin-top:14px">아직 저장한 파일이 없나요?</p><button class="plain" id="example" type="button">예시 파일로 해 보기</button></div></li></ol>
+const DATA = { answers: week.answers, tools: tools.map(({ slug, name, source, mark, paid, tried }) => ({ slug, name, source, mark, paid, tried: !!tried })), all: byTry(week.tools, tools), qs: week.questions.map(q => ({ slug: q.slug, text: q.text, answers: q.answers, tools: byTry(q.tools, tools) })) };
+const scene = mark => `<svg viewBox="0 0 320 180" aria-hidden="true"><path fill="#f3b58c" d="M0 0h320v180H0z"/><circle cx="244" cy="62" r="24" fill="#fff0d2"/><path fill="#a4655f" d="M0 122 70 70l58 46 50-34 142 66v32H0z"/><path fill="#54394d" d="M0 146q90-34 180-6t140-10v50H0z"/><g fill="#1a1418"><path d="M112 156c-3-30 8-52 28-54 22-2 34 20 34 54z"/><path d="M116 154c-22 3-34-8-30-24 2-7 11-6 10 1-2 10 8 14 22 11z"/><circle cx="147" cy="88" r="19"/><path d="m129 84 1-26 16 13zM165 84l-1-26-16 13z"/></g><g fill="#f3b58c"><circle cx="140" cy="87" r="2.500"/><circle cx="154" cy="87" r="2.500"/></g>${mark ? '<text x="250" y="153" text-anchor="middle" font-size="21" font-weight="800" fill="#fff" font-family="sans-serif">워터마크</text><path d="M192 148q-2-25 58-25 60 1 58 24-3 23-60 22-55-1-56-23" fill="none" stroke="#e5262f" stroke-width="5" stroke-linecap="round"/>' : ''}</svg>`;
+page('', `${NAME}: ${TAG}`, '영상을 다 만든 뒤에 워터마크를 발견하면 늦어요. 5초짜리 영상으로 먼저 저장해 보고 워터마크, 화질, 소리를 바로 확인하세요.', `
+<ol class="steps" id="start">
+<li><i>1</i><div><h3>어떤 앱으로 편집할까요?</h3><p>아직 못 정했다면 궁금한 것을 눌러 보세요. AI가 추천한 앱을 보여 드려요.</p>
+<div class="qs">${week.questions.map(q => `<label><input type="radio" name="q" value="${q.slug}">${esc(q.text)}</label>`).join('')}</div>
+<div id="picks" aria-live="polite"></div>
+<label class="pickapp" style="display:block"><span>이미 정한 앱이 있어요</span><select id="tool"><option value="">앱 고르기 (건너뛰어도 돼요)</option>${tools.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}${week.tools.filter(t => !t.guide).map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}<option value="다른 앱">다른 앱</option></select></label></div></li>
+<li id="save"><i>2</i><div><h3>5초짜리 연습 영상을 받으세요</h3><p>회색 화면에 흰 상자만 있는 영상이에요. 다른 게 끼어들면 바로 티가 나요.</p><a class="btn" href="${ROOT}check-clip.mp4" download="check-clip.mp4">연습 영상 받기</a></div></li>
+<li><i>3</i><div><h3><span id="appname">편집 앱</span>에서 그대로 저장하세요</h3><ul class="how"><li>연습 영상을 불러와요. 화면은 가로(16:9)로 두세요.</li><li>아무것도 고치지 말고 바로 저장(내보내기)해요.</li><li>유료 결제는 하지 마세요. 무료로 쓸 때 어떤지 보는 거예요.</li></ul></div></li>
+<li><i>4</i><div><h3>저장된 영상을 여기에 넣으세요</h3>
+<label class="drop" id="drop"><input type="file" id="file" accept="video/*" aria-label="저장된 영상 파일 고르기"><b>저장된 영상 고르기</b><span>영상은 내 기기에서만 확인해요. 어디에도 올라가지 않아요.</span></label>
+</div></li></ol>
 <section class="out" id="out" aria-live="polite" hidden></section>
-<section id="past" hidden><h2>이 기기에서 검사한 기록</h2><table><thead><tr><th>날짜</th><th>도구</th><th>결과</th></tr></thead><tbody id="pastRows"></tbody></table><p style="margin-top:14px"><button class="plain" id="wipe" type="button">기록 지우기</button></p></section>`,
-`<script>window.ROOT=${JSON.stringify(ROOT)};window.DATA=${JSON.stringify(DATA).replace(/</g, '\\u003c')}</script><script type="module" src="${ROOT}app.js"></script>`, '편집을 시작하기 전에, 무료판 저장부터 해 보세요');
-page('tools/', `무료 편집 도구의 저장 제한 안내 | ${NAME}`, `영상 편집 도구 ${tools.length}개의 공식 페이지가 무료판 저장에 대해 무엇을 적고 있는지 모았습니다.`, `
-<h1>공식 페이지는 무료판 저장을 어떻게 안내할까</h1><p class="sub">도구 ${tools.length}개의 공식 페이지를 ${checked}에 읽었습니다. 순위가 아닙니다. 요금제는 바뀔 수 있으니 직접 한 번 저장해 보는 것이 가장 정확합니다.</p>
-<table><thead><tr><th>도구</th><th>무료판 워터마크</th><th>근거</th></tr></thead><tbody>${tools.map(t => `<tr><td><a href="${ROOT}tools/${t.slug}/">${esc(t.name)}</a></td><td>${MARK[t.mark]}</td><td>${LEVEL[t.level]}${t.tried ? `<br><b>직접 저장: ${esc(t.tried.found)}</b>` : ''}</td></tr>`).join('')}</tbody></table>`);
-for (const t of tools) page(`tools/${t.slug}/`, `${t.name} ${kind(t)}으로 저장하면 워터마크가 있을까 | ${NAME}`, t.says, `
-<h1>${esc(t.name)} ${kind(t)}, 저장하면 어떻게 될까</h1>${trial(t)}<h2>공식 페이지의 안내</h2><p class="sub">${esc(t.says)}</p>
-<dl class="v"><div><dt>워터마크</dt><dd>${MARK[t.mark]}</dd></div><div><dt>근거</dt><dd>${LEVEL[t.level]}</dd></div><div><dt>확인일</dt><dd>${checked}</dd></div><div><dt>원문</dt><dd><a href="${t.source}" rel="noopener">${esc(t.source)}</a></dd></div></dl>
-${(t2 => t2 ? `<h2>AI 답에는 얼마나 나왔나</h2><p>${esc(week.week_start)} 주에 AI 답 ${week.answers}개 가운데 ${t2.answers}개가 이 도구를 말했습니다.${t2.url ? ` <a href="${t2.url}" rel="noopener">GenRank.com의 ${esc(t.name)} 페이지</a>` : ''}</p><ul class="tl">${week.questions.flatMap(q => q.tools.filter(x => x.guide === t.slug).map(x => `<li><div><b><a href="${ROOT}questions/${q.slug}/">${esc(q.text)}</a></b><span>AI 답 ${q.answers}개 중 ${x.answers}개</span></div></li>`)).join('')}</ul>` : `<h2>AI 답에는 얼마나 나왔나</h2><p>${esc(week.week_start)} 주에 읽은 AI 답 ${week.answers}개에는 이 도구가 나오지 않았습니다. 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>`)(week.tools.find(x => x.guide === t.slug))}
-<h2>내 기기에서 확인하기</h2><p>같은 도구라도 기기, 버전, 쓴 템플릿에 따라 다를 수 있습니다. 5초짜리 검사 영상을 저장해 보면 바로 알 수 있습니다.</p><a class="btn" href="${ROOT}?tool=${t.slug}">${esc(t.name)} 검사 시작</a>`);
-page('method/', `판정 방법 | ${NAME}`, '검사 영상의 원래 모습을 알고 있어서, 저장된 파일에서 달라진 것을 찾아냅니다.', `
-<h1>어떻게 알아내나</h1><p class="sub">검사 영상은 가운데 흰 상자만 빼고 전부 같은 회색입니다. 그래서 회색 자리에 다른 것이 보이면 저장하면서 붙은 것입니다.</p>
-<dl class="v"><div><dt>워터마크</dt><dd>0.25초마다 한 장면씩 봅니다. 회색과 다른 부분이 본 장면의 40% 이상에 나오면 워터마크로 봅니다. 그보다 적게 나오면 잠깐 나타난 것으로 알려 드립니다. 밝기가 전체로 바뀐 것과 가장자리 여백은 워터마크로 세지 않습니다.</dd></div>
-<div><dt>해상도</dt><dd>저장된 파일의 크기를 1920x1080과 견줍니다. 도구의 저장 설정 때문일 수도 있습니다.</dd></div>
-<div><dt>다른 장면</dt><dd>검사 영상이 아닌 장면이 앞, 중간, 뒤에 있는지 봅니다.</dd></div>
-<div><dt>길이</dt><dd>원본 5초와 0.5초 넘게 차이 나는지 봅니다.</dd></div>
-<div><dt>소리</dt><dd>원본에 넣은 440Hz 검사음이 5초 내내 남아 있는지 봅니다.</dd></div></dl>
-<h2>못 잡는 것</h2><p>거의 보이지 않을 만큼 옅거나 아주 작은 표시, 0.25초보다 짧게 스친 표시, 가운데 흰 상자 위와 바로 옆의 표시, 저장 횟수 제한, 긴 영상에서만 걸리는 제한, 유료 효과를 썼을 때만 생기는 제한은 이 검사로 알 수 없습니다.</p>
-<h2>파일은 어디로 가나</h2><p>어디로도 가지 않습니다. 브라우저가 기기 안에서 읽습니다. 검사 기록도 이 기기에만 남고, 첫 화면에서 지울 수 있습니다.</p>`);
-page('questions/', `AI가 말한 영상 편집 도구, 무료판 저장은 괜찮을까 | ${NAME}`, `영상 편집에 대한 질문 ${week.questions.length}개에 대한 AI의 답에 나온 도구와, 무료판 저장에 대한 공식 안내를 함께 봅니다.`, `
-<h1>AI가 말한 도구, 무료판으로 저장해도 괜찮을까</h1><p class="sub">AI에게 많이 묻는 질문을 고르면, AI가 이름을 댄 도구를 공식 저장 안내에 따라 나눠 보여 드립니다.</p>
-<ul class="tl">${week.questions.map(q => `<li><div><b><a href="${ROOT}questions/${q.slug}/">${esc(q.text)}</a></b><span>AI 답 ${q.answers}개, 도구 ${q.tools.length}개. <a href="${q.url}" rel="noopener">GenRank.com 원래 질문</a></span></div></li>`).join('')}</ul>
-<p class="note">${esc(week.week_start)} 주 측정. 질문 하나에 답이 ${Math.max(...week.questions.map(q => q.answers))}개뿐이라 매주 달라집니다. 흐름만 참고하세요.</p>`);
-for (const q of week.questions) page(`questions/${q.slug}/`, `${q.text} AI 답에 나온 도구의 무료판 저장 | ${NAME}`, fact(q), `
+<section id="past" hidden><h2>내가 확인한 기록</h2><table><thead><tr><th>날짜</th><th>앱</th><th>결과</th></tr></thead><tbody id="pastRows"></tbody></table><p style="margin-top:14px"><button class="plain" id="wipe" type="button">기록 지우기</button></p></section>`,
+`<script>window.ROOT=${JSON.stringify(ROOT)};window.DATA=${JSON.stringify(DATA).replace(/</g, '\\u003c')}</script><script type="module" src="${ROOT}app.js"></script>`, '다 만들었는데 워터마크가? 5초로 먼저 확인하세요',
+`<section class="hero"><div><div><h1>다 만들었는데 워터마크가 찍혔다면?</h1><p>편집을 시작하기 전에 5초짜리 영상으로 먼저 저장해 보세요. 워터마크가 생기는지, 화질이 떨어지는지 바로 알려 드려요.</p><div class="row"><a class="btn" href="#start">내 편집 앱 확인하기</a><button class="plain" id="example" type="button">예시 결과 먼저 보기</button></div></div>
+<div class="shots"><figure>${scene(false)}<figcaption>편집할 때</figcaption></figure><figure>${scene(true)}<figcaption>저장하고 나서</figcaption></figure></div></div></section>`,
+topAsk ? `<section class="fact"><h2>AI가 가장 많이 말한 앱은 ${esc(top.name)}</h2><p>영상 편집 앱을 물었더니 AI 답 ${week.answers}개 중 ${top.answers}개에 ${josa(esc(top.name), '이', '가')} 나왔어요. 그런데 무료로 쓰면 워터마크가 붙는지는 홈페이지 설명이 애매했어요. ${guide(top.guide).tried ? `<a href="${ROOT}tools/${top.guide}/">그래서 직접 저장해 본 결과</a>` : `<a href="${ROOT}tools/${top.guide}/">${esc(top.name)} 설명 보기</a>`}</p><p class="note" style="margin-top:8px">출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, ${esc(week.week_start)} 주</p></section>` : '');
+page('tools/', `편집 앱별 워터마크 정리 | ${NAME}`, `영상 편집 앱 ${tools.length}개를 무료로 쓸 때 워터마크가 있는지, 홈페이지 설명을 모아 정리했어요.`, `
+<h1>무료로 쓰면 워터마크가 있을까?</h1><p class="sub">편집 앱 ${tools.length}개의 홈페이지 설명을 모았어요. 좋은 순서가 아니에요. 요금제는 바뀔 수 있으니 직접 한 번 저장해 보는 게 가장 정확해요.</p>
+<ul class="tl">${byMark(tools).map(t => `<li><div><b><a href="${ROOT}tools/${t.slug}/">${esc(t.name)}</a></b><em class="${cls(t.mark)}">${t.paid ? esc(t.paid) : `워터마크: ${MARK[t.mark]}`}</em>${t.tried ? `<em class="no">${esc(triedLine(t))}</em>` : ''}</div><a class="btn plain" href="${ROOT}?tool=${t.slug}">확인하기</a></li>`).join('')}</ul><p class="note">${checked}에 읽은 내용이에요.</p>`);
+for (const t of tools) page(`tools/${t.slug}/`, `${t.name} ${kind(t)}, 워터마크가 있을까? | ${NAME}`, t.says, `
+<h1>${esc(t.name)} ${kind(t)}, 워터마크가 있을까?</h1>${trial(t)}<h2>홈페이지에는 이렇게 적혀 있어요</h2><p class="sub">${esc(t.says)}</p>
+<dl class="v"><div><dt>워터마크</dt><dd>${MARK[t.mark]}</dd></div><div><dt>어떻게 알았나</dt><dd>${LEVEL[t.level]}</dd></div><div><dt>읽은 날</dt><dd>${checked}</dd></div><div><dt>읽은 곳</dt><dd><a href="${t.source}" rel="noopener">${esc(t.source)}</a></dd></div></dl>
+<h2>내 기기에서도 확인해 보세요</h2><p>같은 앱이라도 기기, 버전, 템플릿에 따라 다를 수 있어요. 5초면 돼요.</p><a class="btn" href="${ROOT}?tool=${t.slug}">${esc(t.name)} 확인하기</a>
+${(t2 => t2 ? `<h2>AI는 이 앱을 얼마나 추천할까?</h2><p>AI 답 ${week.answers}개 중 ${t2.answers}개에 나왔어요 (${esc(week.week_start)} 주).${t2.url ? ` <a href="${t2.url}" rel="noopener">GenRank.com에서 ${esc(t.name)} 보기</a>` : ''}</p><ul class="tl">${week.questions.flatMap(q => q.tools.filter(x => x.guide === t.slug).map(x => `<li><div><b><a href="${ROOT}questions/${q.slug}/">${esc(q.text)}</a></b><span>AI 답 ${q.answers}개 중 ${x.answers}개</span></div></li>`)).join('')}</ul>` : `<h2>AI는 이 앱을 얼마나 추천할까?</h2><p>${esc(week.week_start)} 주에 본 AI 답 ${week.answers}개에는 나오지 않았어요. 출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>`)(week.tools.find(x => x.guide === t.slug))}`);
+page('method/', `어떻게 확인하나요? | ${NAME}`, '연습 영상이 원래 어떤 모습인지 알고 있어서, 저장한 뒤 달라진 곳을 찾을 수 있어요.', `
+<h1>어떻게 확인하나요?</h1><p class="sub">연습 영상은 가운데 흰 상자만 빼고 전부 같은 회색이에요. 회색 자리에 다른 게 보이면, 저장하면서 붙은 거예요.</p>
+<dl class="v"><div><dt>워터마크</dt><dd>0.25초마다 한 장면씩 살펴봐요. 본 장면의 40% 이상에서 다른 게 보이면 워터마크로 봐요. 그보다 적으면 "잠깐 보인 게 있어요"라고 알려 드려요. 전체 밝기가 바뀐 것과 가장자리 여백은 워터마크로 세지 않아요.</dd></div>
+<div><dt>화질</dt><dd>저장된 영상의 크기를 원본(1920x1080)과 비교해요. 앱의 저장 설정 때문에 달라질 수도 있어요.</dd></div>
+<div><dt>추가된 장면</dt><dd>영상의 앞, 중간, 뒤에 모르는 장면이 들어갔는지 봐요.</dd></div>
+<div><dt>길이</dt><dd>원본 5초와 0.5초 넘게 차이 나는지 봐요.</dd></div>
+<div><dt>소리</dt><dd>원본에 넣은 "삐" 소리(440Hz)가 끝까지 남아 있는지 들어 봐요.</dd></div></dl>
+<h2>이런 건 못 찾아요</h2><ul class="how"><li>거의 안 보일 만큼 옅거나 아주 작은 표시</li><li>0.25초보다 짧게 스친 표시</li><li>가운데 흰 상자 위나 바로 옆에 있는 표시</li><li>저장 횟수 제한, 긴 영상에서만 생기는 제한</li><li>유료 효과를 썼을 때만 생기는 제한</li></ul>
+<h2>내 영상은 어디로 가나요?</h2><p>아무 데도 가지 않아요. 내 기기 안에서만 확인해요. 확인한 기록도 이 기기에만 남고, 첫 화면에서 지울 수 있어요.</p><a class="btn" href="${ROOT}#start">내 편집 앱 확인하기</a>`);
+page('questions/', `AI가 추천한 편집 앱, 무료로 써도 괜찮을까? | ${NAME}`, `영상 편집에 대한 질문 ${week.questions.length}개에 AI가 추천한 앱과, 무료로 쓸 때 워터마크가 있는지 함께 보여 드려요.`, `
+<h1>AI가 추천한 앱, 무료로 써도 괜찮을까?</h1><p class="sub">궁금한 질문을 고르세요. AI가 추천한 앱을 워터마크 설명에 따라 나눠 보여 드려요.</p>
+<ul class="tl">${week.questions.map(q => `<li><div><b><a href="${ROOT}questions/${q.slug}/">${esc(q.text)}</a></b><span>추천된 앱 ${q.tools.length}개. <a href="${q.url}" rel="noopener">GenRank.com 원래 질문</a></span></div></li>`).join('')}</ul>
+<p class="note">${esc(week.week_start)} 주에 모은 답이에요. 질문 하나에 답이 ${Math.max(...week.questions.map(q => q.answers))}개뿐이라 매주 달라질 수 있어요.</p>`);
+for (const q of week.questions) page(`questions/${q.slug}/`, `${q.text} AI가 추천한 앱과 워터마크 | ${NAME}`, fact(q), `
 <h1>${esc(q.text)}</h1><p class="sub">${fact(q)}</p>
-<p class="note">출처: <a href="${q.url}" rel="noopener">GenRank.com의 이 질문</a>${q.categories[0] ? `, <a href="${q.categories[0]}" rel="noopener">영상 편집 분야</a>` : ''}. ${esc(week.week_start)} 주에 측정한 AI 답 ${q.answers}개에서 도구 이름이 나온 답을 셌습니다. 순위나 품질 평가가 아닙니다.</p>
-${lists(q.tools, q)}`, '', q.text);
-page('404/', `찾는 쪽이 없습니다 | ${NAME}`, '주소가 바뀌었거나 없는 쪽입니다.', `<h1>찾는 쪽이 없습니다</h1><p>AI 답은 매주 바뀌어서 주소가 없어졌을 수 있습니다.</p><a class="btn" href="${ROOT}">첫 화면으로</a>`);
+${lists(q.tools, q)}
+<p class="note">출처: <a href="${q.url}" rel="noopener">GenRank.com의 이 질문</a>${q.categories[0] ? `, <a href="${q.categories[0]}" rel="noopener">영상 편집 분야</a>` : ''}. ${esc(week.week_start)} 주에 모은 AI 답 ${q.answers}개에서 앱 이름이 나온 답을 셌어요. 좋은 순서가 아니에요.</p>`, '', q.text);
+page('404/', `페이지를 찾을 수 없어요 | ${NAME}`, '주소가 바뀌었거나 없는 페이지예요.', `<h1>페이지를 찾을 수 없어요</h1><p>AI 답이 매주 바뀌어서 없어진 페이지일 수 있어요.</p><a class="btn" href="${ROOT}">첫 화면으로 가기</a>`);
 cpSync('dist/404/index.html', 'dist/404.html'); rmSync('dist/404', { recursive: true });
 urls.pop(); cards.pop();
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}/${u}</loc></url>`).join('')}</urlset>\n`);

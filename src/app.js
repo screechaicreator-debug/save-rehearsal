@@ -7,15 +7,15 @@ const D = window.DATA, picks = $('#picks');
 const chosen = () => D.qs.find(q => q.slug === document.querySelector('input[name=q]:checked')?.value);
 const markOf = t => D.tools.find(g => g.slug === t.guide)?.mark || 'unread';
 const paidOf = t => D.tools.find(g => g.slug === t.guide)?.paid;
-const SAYS = { no: '워터마크가 없다고 안내', unclear: '안내가 분명하지 않음', unstated: '안내를 못 찾음', yes: '워터마크가 있다고 안내', unread: '공식 안내를 아직 안 읽음' };
+const SAYS = { no: ['no', '워터마크가 없다고 해요'], unclear: ['ask', '워터마크 설명이 애매해요'], unstated: ['ask', '워터마크 설명이 없어요'], yes: ['yes', '무료로 쓰면 워터마크가 있대요'], unread: ['ask', '아직 알아보지 않았어요'] };
 const log = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const CLEAN = '달라진 것 없음', last = name => log().find(x => x.name === name)?.res, passed = name => last(name) === CLEAN;
 const WHY = {
-  ratio: ['화면 비율이 16:9가 아닙니다', '편집 도구의 프로젝트 비율을 16:9(가로)로 바꾸고 다시 저장해 주세요. 비율이 바뀌면 워터마크를 가려낼 수 없습니다.'],
-  'not-clip': ['검사 영상을 찾지 못했습니다', '받은 검사 영상을 효과나 자르기 없이 그대로 저장한 파일인지 확인해 주세요.'],
-  unreadable: ['이 브라우저가 열지 못하는 파일입니다', 'MP4(H.264)로 저장해서 다시 넣어 주세요. 판정하지 못했다는 뜻이지 도구에 문제가 있다는 뜻은 아닙니다.']
+  ratio: ['가로 화면이 아니에요', '편집 앱에서 화면 비율을 가로(16:9)로 바꾸고 다시 저장해 주세요. 비율이 다르면 워터마크를 찾을 수 없어요.'],
+  'not-clip': ['연습 영상이 아닌 것 같아요', '2번에서 받은 연습 영상을 자르거나 꾸미지 말고, 그대로 저장한 파일을 넣어 주세요.'],
+  unreadable: ['이 파일은 열 수 없어요', '편집 앱에서 MP4(H.264)로 저장해 다시 넣어 주세요. 확인을 못 했을 뿐, 앱에 문제가 있다는 뜻은 아니에요.']
 };
-const item = (t, q, label) => `<li><div><b>${esc(t.name)}</b><span>AI 답 ${q.answers}개 중 ${t.answers}개, ${paidOf(t) ? `${paidOf(t)}, ` : ''}${SAYS[markOf(t)]}${passed(t.name) ? ', 이 기기에서 달라진 것 없었음' : ''}</span></div><button class="plain" type="button" data-use="${esc(t.name)}">${label}</button></li>`;
+const item = (t, q, label) => `<li><div><b>${esc(t.name)}</b>${paidOf(t) ? `<em class="ask">${esc(paidOf(t))}</em>` : `<em class="${SAYS[markOf(t)][0]}">${SAYS[markOf(t)][1]}</em>`}${passed(t.name) ? '<em class="no">이 기기에서 확인했을 때 괜찮았어요</em>' : ''}<span>AI 답 ${q.answers}개 중 ${t.answers}개에 나왔어요</span></div><button class="plain" type="button" data-use="${esc(t.name)}">${label}</button></li>`;
 // Tools to try next: named for the same question, free, no problem seen on this device. Ones that passed here come first, then clear guides.
 function next(name) {
   const q = chosen(), bad = t => t.name === name || (last(t.name) && !passed(t.name));
@@ -24,17 +24,19 @@ function next(name) {
 function pick() {
   const q = chosen(); if (!q) return;
   const known = q.tools.filter(t => markOf(t) !== 'unread'), rest = q.tools.length - known.length;
-  picks.innerHTML = `<ul class="tl">${known.map(t => item(t, q, '이 도구로 하기')).join('')}</ul><p class="note">${rest ? `공식 안내를 아직 읽지 않은 것이 ${rest}개 더 있습니다. ` : ''}<a href="${window.ROOT}questions/${q.slug}/">모두 보기와 출처</a></p>`;
+  picks.innerHTML = `<ul class="tl">${known.map(t => item(t, q, '이 앱 확인하기')).join('')}</ul><p class="note">${rest ? `아직 알아보지 않은 앱도 ${rest}개 있어요. ` : ''}<a href="${window.ROOT}questions/${q.slug}/">전체 목록과 출처 보기</a></p>`;
 }
 function use(name) {
   if (![...tool.options].some(o => o.value === name)) tool.add(new Option(name, name));
-  tool.value = name; $('#save').scrollIntoView({ block: 'start' }); tool.focus({ preventScroll: true });
+  tool.value = name; named(); $('#save').scrollIntoView({ block: 'start' }); tool.focus({ preventScroll: true });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (b) use(b.dataset.use); const l = e.target.closest('[data-look]'), v = $('video.mine'); if (l && v) { v.pause(); v.currentTime = +l.dataset.look; v.scrollIntoView({ block: 'center' }); } });
 document.querySelectorAll('input[name=q]').forEach(i => i.addEventListener('change', pick));
+const named = () => { $('#appname').textContent = tool.value && tool.value !== '다른 앱' ? tool.value : '편집 앱'; };
+tool.addEventListener('change', named);
 let clipUrl = '';
 function show(r, name, example, blob) {
-  if (!r.ok) { const [h, p] = WHY[r.reason]; out.innerHTML = `<h2>${h}</h2><p>${p}</p>`; return; }
+  if (!r.ok) { const [h, p] = WHY[r.reason]; out.innerHTML = `<div class="verdict look"><h2>${h}</h2><p>${p}</p></div>`; return; }
   const cols = GRID.w / GRID.cell, rows = GRID.h / GRID.cell;
   const box = r.mark.groups.map(g => {
     const xs = g.map(c => c % cols), ys = g.map(c => Math.floor(c / cols));
@@ -42,38 +44,38 @@ function show(r, name, example, blob) {
     return `<u style="left:${x0 / cols * 100}%;top:${y0 / rows * 100}%;width:${(x1 - x0) / cols * 100}%;height:${(y1 - y0) / rows * 100}%"></u>`;
   }).join('');
   const { before, after, between } = r.extra, spot = [before && '앞', between && '중간', after && '뒤'].filter(Boolean).join(', ');
-  const sec = r.length.seconds.toFixed(1), quiet = { part: '소리가 일부만 남았습니다', other: '소리가 달라졌습니다', none: '소리가 사라졌습니다' }[r.audio];
+  const sec = r.length.seconds.toFixed(1), quiet = { part: '소리가 일부만 남았어요', other: '소리가 달라졌어요', none: '소리가 사라졌어요' }[r.audio];
   const bad = [];
-  if (r.mark.found) bad.push('워터마크로 보이는 것이 있습니다');
-  if (r.bars) bad.push('화면 가장자리에 여백이 생겼습니다');
-  if (r.extra.found) bad.push(`${spot}에 다른 장면이 있습니다`);
-  if (r.length.longer) bad.push(`영상이 ${(r.length.seconds - 5).toFixed(1)}초 길어졌습니다`);
-  if (r.length.shorter) bad.push(`영상이 ${(5 - r.length.seconds).toFixed(1)}초 짧아졌습니다`);
-  if (r.size.reduced) bad.push('해상도가 줄었습니다');
+  if (r.mark.found) bad.push('워터마크가 보여요');
+  if (r.bars) bad.push('화면 가장자리에 빈 띠가 생겼어요');
+  if (r.extra.found) bad.push(`영상 ${spot}에 모르는 장면이 들어갔어요`);
+  if (r.length.longer) bad.push(`영상이 ${(r.length.seconds - 5).toFixed(1)}초 길어졌어요`);
+  if (r.length.shorter) bad.push(`영상이 ${(5 - r.length.seconds).toFixed(1)}초 짧아졌어요`);
+  if (r.size.reduced) bad.push('화질이 떨어졌어요');
   if (quiet) bad.push(quiet);
   const b = (on, s) => on ? `<span class="bad">${s}</span>` : s;
   const rowsOut = [
-    ['워터마크', r.mark.found ? b(1, r.mark.moving ? '원본에 없던 것이 자리를 옮기며 보입니다.' : `${r.mark.where}에 원본에 없던 것이 계속 보입니다.`) : r.mark.maybe ? `${r.mark.t.toFixed(1)}초쯤 ${r.mark.where}에 잠깐 나타난 것이 있습니다. 아래 영상에서 확인하세요.` : '원본에 없던 것을 찾지 못했습니다.'],
-    ...(r.bars ? [['여백', b(1, '화면 가장자리에 원본에 없던 띠가 있습니다.') + ' 프로젝트 비율과 크기를 확인하세요.']] : []),
-    ['해상도', b(r.size.reduced, `${r.size.width}x${r.size.height}`) + (r.size.reduced ? ' (원본 1920x1080). 저장 설정에서 높일 수 있는지 확인하세요.' : '')],
-    ['다른 장면', r.extra.found ? b(1, `${spot}에 검사 영상이 아닌 장면이 있습니다.`) : '찾지 못했습니다.'],
-    ['길이', r.length.longer || r.length.shorter ? b(1, `${sec}초`) + ' (원본 5초). 자르거나 속도를 바꾸지 않았는지도 확인하세요.' : `${sec}초`],
-    ['소리', r.audio === null ? '소리가 없거나, 이 브라우저가 읽지 못했습니다. 아래 영상에서 직접 들어 보세요.' : { ok: '검사음이 끝까지 남아 있습니다.', part: b(1, '검사음이 일부 구간에만 있습니다.'), other: b(1, '소리는 있지만 검사음이 아닙니다.'), none: b(1, '아무 소리도 없습니다.') }[r.audio]]
+    ['워터마크', r.mark.found ? b(1, r.mark.moving ? '원본에 없던 것이 움직이면서 보여요.' : `화면 ${r.mark.where.replace(/^화면 /, '')}에 원본에 없던 것이 보여요.`) : r.mark.maybe ? `${r.mark.t.toFixed(1)}초쯤 ${r.mark.where}에 잠깐 보인 게 있어요. 아래 영상에서 확인해 보세요.` : '찾지 못했어요.'],
+    ...(r.bars ? [['빈 띠', b(1, '화면 가장자리에 원본에 없던 띠가 있어요.') + ' 편집 앱의 화면 비율을 확인해 보세요.']] : []),
+    ['화질', b(r.size.reduced, `${r.size.width}x${r.size.height}`) + (r.size.reduced ? '. 원본(1920x1080)보다 작아요. 저장 설정에서 더 높게 고를 수 있는지 보세요.' : ' 그대로예요.')],
+    ['추가된 장면', r.extra.found ? b(1, `영상 ${spot}에 모르는 장면이 있어요.`) : '찾지 못했어요.'],
+    ['길이', r.length.longer || r.length.shorter ? b(1, `${sec}초`) + '예요(원본 5초). 자르거나 속도를 바꾸지 않았는지도 확인해 보세요.' : `${sec}초, 그대로예요.`],
+    ['소리', r.audio === null ? '확인하지 못했어요. 아래 영상을 틀어 "삐" 소리가 나는지 들어 보세요.' : { ok: '그대로 남아 있어요.', part: b(1, '일부 구간에서만 들려요.'), other: b(1, '원본과 다른 소리가 나요.'), none: b(1, '아무 소리도 없어요.') }[r.audio]]
   ];
   const src = name && D.tools.find(t => t.name === name), more = bad.length ? next(example ? tool.value : name) : { list: [] };
   const look = r.mark.t ?? r.extra.t; if (clipUrl) URL.revokeObjectURL(clipUrl); clipUrl = URL.createObjectURL(blob);
-  out.innerHTML = `${example ? '<p class="note">예시 파일의 결과입니다. 저희가 만든 가짜 워터마크이고 특정 도구에서 나온 것이 아닙니다.</p>' : ''}
-<h2>${bad.length ? bad.map(esc).join(', ') + '.' : r.mark.maybe ? '잠깐 나타난 것이 있습니다. 아래 영상에서 확인해 주세요.' : r.audio === null ? '화면에서 달라진 것을 찾지 못했습니다. 소리는 확인하지 못했으니 직접 들어 보세요.' : '달라진 것을 찾지 못했습니다.'}</h2>
-<div class="screen"><img alt="저장된 파일의 한 장면" src="${r.shot}">${box}</div>
+  out.innerHTML = `${example ? '<p class="note">예시 결과예요. 저희가 일부러 가짜 워터마크를 넣은 영상이고, 실제 앱에서 나온 게 아니에요.</p>' : ''}
+<div class="verdict ${bad.length ? 'alert' : r.mark.maybe || r.audio === null ? 'look' : 'good'}"><h2>${bad.length ? bad.map(esc).join('<br>') : r.mark.maybe ? '잠깐 보인 게 있어요' : r.audio === null ? '화면은 달라진 점을 찾지 못했어요' : '달라진 점을 찾지 못했어요'}</h2><p>${bad.length ? '이대로 만들면 완성한 영상도 이렇게 될 수 있어요.' : r.mark.maybe ? '아래 영상에서 직접 확인해 주세요.' : r.audio === null ? '소리는 확인하지 못했으니 아래 영상을 틀어 직접 들어 보세요.' : '워터마크도 안 보이고, 화질과 소리도 그대로예요.'}</p></div>
+<div class="screen"><img alt="저장된 영상의 한 장면" src="${r.shot}">${box}</div>
 <dl class="v">${rowsOut.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <h3>저장된 영상 직접 보기</h3><video class="mine" src="${clipUrl}" controls playsinline preload="metadata"></video>
 ${look == null ? '' : `<p><button class="plain" type="button" data-look="${look}">${look.toFixed(1)}초로 가기</button></p>`}
-<h2>다음에 할 일</h2>
-<p>${bad.length ? '저장 설정을 바꿔 한 번 더 검사하세요. 그래도 같으면 본작업 전에 도구를 바꾸는 편이 빠릅니다.' : '위 영상을 한 번 돌려 눈으로도 확인한 뒤 본작업을 시작하세요. 긴 영상이나 유료 표시가 붙은 효과를 쓰면 결과가 달라질 수 있습니다. 그 효과를 쓸 계획이면 검사 영상에 넣어 한 번 더 저장해 보세요.'}</p>
-${more.list.length ? `<h3>${more.q ? `“${esc(more.q.text)}”에 대한 AI 답에 나온 다른 도구` : 'AI 답에 나온 다른 도구'}</h3><ul class="tl">${more.list.map(t => item(t, more.q || { answers: ANSWERS }, '이 도구로 하기')).join('')}</ul>` : ''}
-<div class="row">${src ? `<a class="btn" href="${src.source}" rel="noopener">${esc(name)} 공식 안내</a>` : ''}<a class="btn" href="${window.ROOT}tools/">도구별 안내 보기</a></div>`;
+<h2>이제 어떻게 할까요?</h2>
+<p>${bad.length ? '저장 설정을 바꿔서 한 번 더 해 보세요. 그래도 똑같다면 편집을 시작하기 전에 다른 앱으로 바꾸는 게 빨라요.' : '위 영상을 눈으로도 한 번 확인한 뒤 편집을 시작하세요. 유료 표시가 붙은 효과나 템플릿을 쓰면 결과가 달라질 수 있어요. 쓸 계획이라면 연습 영상에 넣고 한 번 더 저장해 보세요.'}</p>
+${more.list.length ? `<h3>${more.q ? `“${esc(more.q.text)}” 질문에 AI가 추천한 다른 앱` : 'AI가 추천한 다른 앱'}</h3><ul class="tl">${more.list.map(t => item(t, more.q || { answers: ANSWERS }, '이 앱 확인하기')).join('')}</ul>` : ''}
+<div class="row">${src ? `<a class="btn" href="${src.source}" rel="noopener">${esc(name)} 홈페이지 설명</a>` : ''}<a class="btn plain" href="${window.ROOT}tools/">앱별 워터마크 보기</a></div>`;
   if (!example) {
-    try { localStorage.setItem(KEY, JSON.stringify([{ d: new Date().toLocaleDateString('sv'), name: name || '도구 미선택', res: bad.join(', ') || (r.mark.maybe || r.audio === null ? '직접 확인 필요' : CLEAN) }, ...log()].slice(0, 20))); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify([{ d: new Date().toLocaleDateString('sv'), name: name || '앱 안 고름', res: bad.join(', ') || (r.mark.maybe || r.audio === null ? '직접 확인 필요' : CLEAN) }, ...log()].slice(0, 20))); } catch {}
     past();
   }
 }
@@ -84,7 +86,7 @@ function past() {
 let run = 0;
 async function check(blob, example) {
   const id = ++run, name = example ? '' : tool.value; // the tool chosen when the check starts
-  out.hidden = false; out.innerHTML = '<h2>검사 중 <span id="pc">0</span>%</h2>';
+  out.hidden = false; out.innerHTML = '<div class="verdict"><h2>확인하고 있어요 <span id="pc">0</span>%</h2></div>';
   out.scrollIntoView({ block: 'start' });
   const r = await analyze(blob, p => { if (id === run && $('#pc')) $('#pc').textContent = Math.round(p * 100); });
   if (id === run) { window.LAST = r; show(r, name, example, blob); }
@@ -97,7 +99,7 @@ drop.addEventListener('dragleave', () => drop.classList.remove('on'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) check(f); });
 $('#example').addEventListener('click', async () => {
   try { const q = await fetch(window.ROOT + 'example.mp4'); if (!q.ok) throw 0; check(await q.blob(), true); }
-  catch { out.hidden = false; out.innerHTML = '<h2>예시 파일을 받지 못했습니다</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요.</p>'; }
+  catch { out.hidden = false; out.innerHTML = '<div class="verdict look"><h2>예시 영상을 불러오지 못했어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요.</p></div>'; }
 });
 $('#wipe').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch {} past(); });
 const P = new URLSearchParams(location.search), wantQ = P.get('q'), want = P.get('tool');
