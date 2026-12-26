@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { week, link, byTry } from '../scripts/lib/week.mjs';
+const A = { id: 'a', name: '가 도구' }, B = { id: 'b', name: '나 도구' };
+const ans = (entities, o = {}) => ({ status: 'ok', week_start: '2026-01-04', entities, response_text: 'SECRET', ...o });
+const bulk = (responses, w = '2026-01-04') => ({ results: [{ week_start: w, question: { slug: 'q-1', text: '질문', categories: ['cat'] },
+  entities: [{ ...A, slug: '가-도구' }, { ...B, slug: 'b' }], responses }] });
+test('counts an answer once per tool and sorts by count', () => {
+  const q = week(bulk([ans([A, A, B]), ans([B])])).questions[0];
+  assert.deepEqual(q.tools.map(t => [t.name, t.answers]), [['나 도구', 2], ['가 도구', 1]]); assert.equal(q.answers, 2);
+});
+test('skips failed answers and answers of another week', () => {
+  const q = week(bulk([ans([A]), ans([A], { status: 'error' }), ans([A], { week_start: '2025-12-28' })])).questions[0];
+  assert.equal(q.answers, 1); assert.equal(q.tools[0].answers, 1);
+});
+test('never carries answer text', () => assert.ok(!JSON.stringify(week(bulk([ans([A])]))).includes('SECRET')));
+test('stops when weeks are mixed', () => assert.throws(() => week({ results: [...bulk([]).results, ...bulk([], '2026-01-11').results] })));
+test('builds GenRank page links', () => assert.equal(link('e', '필모라'), 'https://www.genrank.com/ko-kr/e/' + encodeURIComponent('필모라')));
+
+test('merges spellings of one tool and still counts an answer once', () => {
+  const w = week(bulk([ans([A, B]), ans([B])]), [{ slug: 't', name: '도구', genrank: ['가 도구', '나 도구'] }]);
+  assert.deepEqual(w.tools.map(t => [t.name, t.guide, t.answers]), [['도구', 't', 2]]);
+  assert.equal(w.questions[0].tools[0].url, link('e', '가-도구'));
+});
+test('tries clear guides first and tools with a stated watermark last', () => {
+  const g = [{ slug: 'y', mark: 'yes' }, { slug: 'n', mark: 'no' }, { slug: 'u', mark: 'unclear' }];
+  assert.deepEqual(byTry([{ guide: 'y', answers: 6 }, { guide: null, answers: 5 }, { guide: 'u', answers: 1 }, { guide: 'n', answers: 1 }], g).map(t => t.guide), ['n', 'u', null, 'y']);
+});

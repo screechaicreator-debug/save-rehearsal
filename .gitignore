@@ -1,0 +1,7 @@
+.env
+data/raw/
+dist/
+node_modules/
+test/clips/
+.firebase/
+firebase-debug.log

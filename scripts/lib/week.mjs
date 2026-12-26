@@ -1,0 +1,39 @@
+// Turns saved API results into the small public file the site is built from (data/week.json).
+// Keeps question text, tool names, page links and our own counts. Never copies answer text or citations.
+const SITE = 'https://www.genrank.com/ko-kr';
+export const link = (kind, slug) => `${SITE}/${kind}/${encodeURIComponent(slug)}`; // q = question, c = category, e = brand
+
+// known: [{ slug, name, genrank: [names used by GenRank] }]. Names of one tool are merged before counting.
+export function week(bulk, known = []) {
+  const weeks = [...new Set(bulk.results.map(r => r.week_start))];
+  if (weeks.length !== 1) throw new Error('results mix weeks: ' + weeks.join(', '));
+  const own = new Map(known.flatMap(t => t.genrank.map(n => [n, t])));
+  const count = (map, answer, pages) => {
+    const seen = new Map();
+    for (const e of answer.entities || []) {
+      const t = own.get(e.name), key = t ? t.slug : e.id;
+      if (!seen.has(key) || (t && t.genrank[0] === e.name)) seen.set(key, { key, name: t ? t.name : e.name, guide: t ? t.slug : null, page: pages.get(e.id) || null });
+    }
+    for (const [key, s] of seen) {
+      const row = map.get(key) || { name: s.name, guide: s.guide, answers: 0, url: null };
+      row.answers++; row.url ||= s.page && link('e', s.page); map.set(key, row);
+    }
+  };
+  const list = map => [...map.values()].sort((a, b) => b.answers - a.answers || a.name.localeCompare(b.name, 'ko'));
+  const total = new Map(); let answers = 0;
+  const questions = bulk.results.map(r => {
+    const pages = new Map(r.entities.map(e => [e.id, e.slug]));
+    // The preferred spelling's page wins, so links do not jump between spellings of one tool.
+    for (const t of known) { const main = r.entities.find(e => e.name === t.genrank[0]); if (main) for (const e of r.entities) if (t.genrank.includes(e.name)) pages.set(e.id, main.slug); }
+    const ok = r.responses.filter(x => x.status === 'ok' && x.week_start === r.week_start), tools = new Map();
+    for (const x of ok) { count(tools, x, pages); count(total, x, pages); }
+    answers += ok.length;
+    return { slug: r.question.slug, text: r.question.text, url: link('q', r.question.slug), categories: (r.question.categories || []).map(c => link('c', c)), answers: ok.length, tools: list(tools) };
+  });
+  return { source: 'GenRank.com', week_start: weeks[0], answers, tools: list(total), questions };
+}
+
+// What to try first: guides that promise no watermark, then the unclear ones, then unread, then guides that say there is one.
+const ORDER = { no: 0, unclear: 1, unstated: 1, unread: 2, yes: 3 };
+export const markOf = (tool, guides) => guides.find(g => g.slug === tool.guide)?.mark || 'unread';
+export const byTry = (tools, guides) => [...tools].sort((a, b) => ORDER[markOf(a, guides)] - ORDER[markOf(b, guides)] || b.answers - a.answers);

@@ -1,0 +1,14 @@
+{
+  "name": "save-rehearsal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clips": "node scripts/make-clips.mjs",
+    "release": "node scripts/build.mjs --release",
+    "build": "node scripts/build.mjs",
+    "cards": "node scripts/make-cards.mjs",
+    "serve": "node scripts/serve.mjs",
+    "fetch": "node --env-file=.env scripts/fetch-week.mjs",
+    "test": "node --test"
+  }
+}

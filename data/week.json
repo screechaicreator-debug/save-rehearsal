@@ -1,0 +1,777 @@
+{
+ "source": "GenRank.com",
+ "week_start": "2026-12-27",
+ "answers": 36,
+ "tools": [
+  {
+   "name": "캡컷",
+   "guide": "capcut",
+   "answers": 33,
+   "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+  },
+  {
+   "name": "다빈치 리졸브",
+   "guide": "davinci-resolve",
+   "answers": 20,
+   "url": "https://www.genrank.com/ko-kr/e/%EB%8B%A4%EB%B9%88%EC%B9%98-%EB%A6%AC%EC%A1%B8%EB%B8%8C"
+  },
+  {
+   "name": "필모라",
+   "guide": "filmora",
+   "answers": 13,
+   "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+  },
+  {
+   "name": "Adobe Premiere Pro",
+   "guide": "premiere-pro",
+   "answers": 13,
+   "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-pro-2"
+  },
+  {
+   "name": "브루",
+   "guide": "vrew",
+   "answers": 12,
+   "url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A3%A8"
+  },
+  {
+   "name": "Clipchamp",
+   "guide": "clipchamp",
+   "answers": 12,
+   "url": "https://www.genrank.com/ko-kr/e/clipchamp"
+  },
+  {
+   "name": "Final Cut Pro",
+   "guide": null,
+   "answers": 8,
+   "url": "https://www.genrank.com/ko-kr/e/final-cut-pro-2"
+  },
+  {
+   "name": "iMovie",
+   "guide": "imovie",
+   "answers": 8,
+   "url": "https://www.genrank.com/ko-kr/e/imovie-2"
+  },
+  {
+   "name": "Shotcut",
+   "guide": "shotcut",
+   "answers": 8,
+   "url": "https://www.genrank.com/ko-kr/e/shotcut-2"
+  },
+  {
+   "name": "VLLO",
+   "guide": null,
+   "answers": 7,
+   "url": "https://www.genrank.com/ko-kr/e/vllo"
+  },
+  {
+   "name": "Kdenlive",
+   "guide": null,
+   "answers": 5,
+   "url": "https://www.genrank.com/ko-kr/e/kdenlive"
+  },
+  {
+   "name": "VSDC",
+   "guide": null,
+   "answers": 4,
+   "url": "https://www.genrank.com/ko-kr/e/vsdc"
+  },
+  {
+   "name": "캔바 (Canva)",
+   "guide": null,
+   "answers": 3,
+   "url": "https://www.genrank.com/ko-kr/e/%EC%BA%94%EB%B0%94-canva"
+  },
+  {
+   "name": "키네마스터",
+   "guide": "kinemaster",
+   "answers": 3,
+   "url": "https://www.genrank.com/ko-kr/e/%ED%82%A4%EB%84%A4%EB%A7%88%EC%8A%A4%ED%84%B0"
+  },
+  {
+   "name": "Descript",
+   "guide": null,
+   "answers": 3,
+   "url": "https://www.genrank.com/ko-kr/e/descript-2"
+  },
+  {
+   "name": "Movavi Video Editor",
+   "guide": null,
+   "answers": 3,
+   "url": "https://www.genrank.com/ko-kr/e/movavi-video-editor"
+  },
+  {
+   "name": "OpenShot",
+   "guide": "openshot",
+   "answers": 3,
+   "url": "https://www.genrank.com/ko-kr/e/openshot-2"
+  },
+  {
+   "name": "Resolve Studio",
+   "guide": null,
+   "answers": 3,
+   "url": "https://www.genrank.com/ko-kr/e/resolve-studio"
+  },
+  {
+   "name": "곰믹스10",
+   "guide": null,
+   "answers": 2,
+   "url": "https://www.genrank.com/ko-kr/e/%EA%B3%B0%EB%AF%B9%EC%8A%A410"
+  },
+  {
+   "name": "Filmora Mobile",
+   "guide": null,
+   "answers": 2,
+   "url": "https://www.genrank.com/ko-kr/e/filmora-mobile"
+  },
+  {
+   "name": "Kapwing",
+   "guide": null,
+   "answers": 2,
+   "url": "https://www.genrank.com/ko-kr/e/kapwing-2"
+  },
+  {
+   "name": "PowerDirector",
+   "guide": null,
+   "answers": 2,
+   "url": "https://www.genrank.com/ko-kr/e/powerdirector"
+  },
+  {
+   "name": "VEED",
+   "guide": null,
+   "answers": 2,
+   "url": "https://www.genrank.com/ko-kr/e/veed"
+  },
+  {
+   "name": "VN",
+   "guide": "vn",
+   "answers": 2,
+   "url": "https://www.genrank.com/ko-kr/e/vn"
+  },
+  {
+   "name": "로스리스컷",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/%EB%A1%9C%EC%8A%A4%EB%A6%AC%EC%8A%A4%EC%BB%B7"
+  },
+  {
+   "name": "반디컷 2027",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/%EB%B0%98%EB%94%94%EC%BB%B7-2027"
+  },
+  {
+   "name": "샤디",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EB%94%94"
+  },
+  {
+   "name": "컵백",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/%EC%BB%B5%EB%B0%B1"
+  },
+  {
+   "name": "크로플 (영상 편집 앱)",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/%ED%81%AC%EB%A1%9C%ED%94%8C-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91-%EC%95%B1"
+  },
+  {
+   "name": "Adobe Premiere (휴대폰 앱)",
+   "guide": "premiere-mobile",
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-mobile-2"
+  },
+  {
+   "name": "HappyScribe",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/happyscribe"
+  },
+  {
+   "name": "Heimlog",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/heimlog"
+  },
+  {
+   "name": "InShot",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/inshot-2"
+  },
+  {
+   "name": "SubtitleKit",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/subtitlekit"
+  },
+  {
+   "name": "VITA (앱)",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/vita-video-editing-app"
+  },
+  {
+   "name": "Whisper AI",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/whisper-ai"
+  },
+  {
+   "name": "YouTube",
+   "guide": null,
+   "answers": 1,
+   "url": "https://www.genrank.com/ko-kr/e/youtube-2"
+  }
+ ],
+ "questions": [
+  {
+   "slug": "video-editing-software-ko",
+   "text": "가장 좋은 영상 편집 소프트웨어는?",
+   "url": "https://www.genrank.com/ko-kr/q/video-editing-software-ko",
+   "categories": [
+    "https://www.genrank.com/ko-kr/c/software-creative-videoediting"
+   ],
+   "answers": 6,
+   "tools": [
+    {
+     "name": "다빈치 리졸브",
+     "guide": "davinci-resolve",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%8B%A4%EB%B9%88%EC%B9%98-%EB%A6%AC%EC%A1%B8%EB%B8%8C"
+    },
+    {
+     "name": "캡컷",
+     "guide": "capcut",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+    },
+    {
+     "name": "Adobe Premiere Pro",
+     "guide": "premiere-pro",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-pro-2"
+    },
+    {
+     "name": "Final Cut Pro",
+     "guide": null,
+     "answers": 5,
+     "url": "https://www.genrank.com/ko-kr/e/final-cut-pro-2"
+    },
+    {
+     "name": "Clipchamp",
+     "guide": "clipchamp",
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/clipchamp"
+    },
+    {
+     "name": "필모라",
+     "guide": "filmora",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+    },
+    {
+     "name": "iMovie",
+     "guide": "imovie",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/imovie-2"
+    },
+    {
+     "name": "브루",
+     "guide": "vrew",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A3%A8"
+    },
+    {
+     "name": "Descript",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/descript-2"
+    },
+    {
+     "name": "Movavi Video Editor",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/movavi-video-editor"
+    },
+    {
+     "name": "OpenShot",
+     "guide": "openshot",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/openshot-2"
+    },
+    {
+     "name": "Resolve Studio",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/resolve-studio"
+    },
+    {
+     "name": "Shotcut",
+     "guide": "shotcut",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/shotcut-2"
+    }
+   ]
+  },
+  {
+   "slug": "video-editing-software-offers-value-money-ko",
+   "text": "가성비 좋은 영상 편집 프로그램은?",
+   "url": "https://www.genrank.com/ko-kr/q/video-editing-software-offers-value-money-ko",
+   "categories": [
+    "https://www.genrank.com/ko-kr/c/software-creative-videoediting"
+   ],
+   "answers": 6,
+   "tools": [
+    {
+     "name": "캡컷",
+     "guide": "capcut",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+    },
+    {
+     "name": "다빈치 리졸브",
+     "guide": "davinci-resolve",
+     "answers": 5,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%8B%A4%EB%B9%88%EC%B9%98-%EB%A6%AC%EC%A1%B8%EB%B8%8C"
+    },
+    {
+     "name": "필모라",
+     "guide": "filmora",
+     "answers": 4,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+    },
+    {
+     "name": "Adobe Premiere Pro",
+     "guide": "premiere-pro",
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-pro-2"
+    },
+    {
+     "name": "Final Cut Pro",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/final-cut-pro-2"
+    },
+    {
+     "name": "Kdenlive",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/kdenlive"
+    },
+    {
+     "name": "PowerDirector",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/powerdirector"
+    },
+    {
+     "name": "Resolve Studio",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/resolve-studio"
+    },
+    {
+     "name": "곰믹스10",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EA%B3%B0%EB%AF%B9%EC%8A%A410"
+    },
+    {
+     "name": "브루",
+     "guide": "vrew",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A3%A8"
+    },
+    {
+     "name": "Clipchamp",
+     "guide": "clipchamp",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/clipchamp"
+    },
+    {
+     "name": "iMovie",
+     "guide": "imovie",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/imovie-2"
+    },
+    {
+     "name": "Movavi Video Editor",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/movavi-video-editor"
+    },
+    {
+     "name": "Shotcut",
+     "guide": "shotcut",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/shotcut-2"
+    }
+   ]
+  },
+  {
+   "slug": "creative-videoediting-best-general-2",
+   "text": "자막 자동으로 달아 주는 영상 편집 프로그램 있어?",
+   "url": "https://www.genrank.com/ko-kr/q/creative-videoediting-best-general-2",
+   "categories": [
+    "https://www.genrank.com/ko-kr/c/software-creative-videoediting"
+   ],
+   "answers": 6,
+   "tools": [
+    {
+     "name": "브루",
+     "guide": "vrew",
+     "answers": 5,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A3%A8"
+    },
+    {
+     "name": "캡컷",
+     "guide": "capcut",
+     "answers": 5,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+    },
+    {
+     "name": "Adobe Premiere Pro",
+     "guide": "premiere-pro",
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-pro-2"
+    },
+    {
+     "name": "다빈치 리졸브",
+     "guide": "davinci-resolve",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%8B%A4%EB%B9%88%EC%B9%98-%EB%A6%AC%EC%A1%B8%EB%B8%8C"
+    },
+    {
+     "name": "캔바 (Canva)",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%94%EB%B0%94-canva"
+    },
+    {
+     "name": "필모라",
+     "guide": "filmora",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+    },
+    {
+     "name": "Descript",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/descript-2"
+    },
+    {
+     "name": "Kapwing",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/kapwing-2"
+    },
+    {
+     "name": "VEED",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/veed"
+    },
+    {
+     "name": "반디컷 2027",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%B0%98%EB%94%94%EC%BB%B7-2027"
+    },
+    {
+     "name": "컵백",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BB%B5%EB%B0%B1"
+    },
+    {
+     "name": "Clipchamp",
+     "guide": "clipchamp",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/clipchamp"
+    },
+    {
+     "name": "HappyScribe",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/happyscribe"
+    },
+    {
+     "name": "Movavi Video Editor",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/movavi-video-editor"
+    },
+    {
+     "name": "SubtitleKit",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/subtitlekit"
+    },
+    {
+     "name": "Whisper AI",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/whisper-ai"
+    },
+    {
+     "name": "YouTube",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/youtube-2"
+    }
+   ]
+  },
+  {
+   "slug": "video-editing-software-beginners-ko",
+   "text": "초보자에게 가장 좋은 영상 편집 프로그램은?",
+   "url": "https://www.genrank.com/ko-kr/q/video-editing-software-beginners-ko",
+   "categories": [
+    "https://www.genrank.com/ko-kr/c/software-creative-videoediting"
+   ],
+   "answers": 6,
+   "tools": [
+    {
+     "name": "다빈치 리졸브",
+     "guide": "davinci-resolve",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%8B%A4%EB%B9%88%EC%B9%98-%EB%A6%AC%EC%A1%B8%EB%B8%8C"
+    },
+    {
+     "name": "캡컷",
+     "guide": "capcut",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+    },
+    {
+     "name": "브루",
+     "guide": "vrew",
+     "answers": 4,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A3%A8"
+    },
+    {
+     "name": "Clipchamp",
+     "guide": "clipchamp",
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/clipchamp"
+    },
+    {
+     "name": "iMovie",
+     "guide": "imovie",
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/imovie-2"
+    },
+    {
+     "name": "필모라",
+     "guide": "filmora",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+    },
+    {
+     "name": "Adobe Premiere Pro",
+     "guide": "premiere-pro",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-pro-2"
+    },
+    {
+     "name": "Final Cut Pro",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/final-cut-pro-2"
+    },
+    {
+     "name": "Shotcut",
+     "guide": "shotcut",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/shotcut-2"
+    },
+    {
+     "name": "VLLO",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/vllo"
+    },
+    {
+     "name": "VN",
+     "guide": "vn",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/vn"
+    }
+   ]
+  },
+  {
+   "slug": "creative-videoediting-best-general",
+   "text": "브이로그 편집하기 좋은 앱 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/creative-videoediting-best-general",
+   "categories": [
+    "https://www.genrank.com/ko-kr/c/software-creative-videoediting"
+   ],
+   "answers": 6,
+   "tools": [
+    {
+     "name": "캡컷",
+     "guide": "capcut",
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+    },
+    {
+     "name": "VLLO",
+     "guide": null,
+     "answers": 6,
+     "url": "https://www.genrank.com/ko-kr/e/vllo"
+    },
+    {
+     "name": "키네마스터",
+     "guide": "kinemaster",
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%82%A4%EB%84%A4%EB%A7%88%EC%8A%A4%ED%84%B0"
+    },
+    {
+     "name": "Filmora Mobile",
+     "guide": null,
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/filmora-mobile"
+    },
+    {
+     "name": "iMovie",
+     "guide": "imovie",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/imovie-2"
+    },
+    {
+     "name": "브루",
+     "guide": "vrew",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A3%A8"
+    },
+    {
+     "name": "샤디",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EB%94%94"
+    },
+    {
+     "name": "크로플 (영상 편집 앱)",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%81%AC%EB%A1%9C%ED%94%8C-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91-%EC%95%B1"
+    },
+    {
+     "name": "필모라",
+     "guide": "filmora",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+    },
+    {
+     "name": "Adobe Premiere (휴대폰 앱)",
+     "guide": "premiere-mobile",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/adobe-premiere-mobile-2"
+    },
+    {
+     "name": "Heimlog",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/heimlog"
+    },
+    {
+     "name": "InShot",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/inshot-2"
+    },
+    {
+     "name": "VITA (앱)",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/vita-video-editing-app"
+    },
+    {
+     "name": "VN",
+     "guide": "vn",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/vn"
+    }
+   ]
+  },
+  {
+   "slug": "creative-videoediting-best-general-3",
+   "text": "사양 낮은 컴퓨터에서도 잘 돌아가는 영상 편집 프로그램은?",
+   "url": "https://www.genrank.com/ko-kr/q/creative-videoediting-best-general-3",
+   "categories": [
+    "https://www.genrank.com/ko-kr/c/software-creative-videoediting"
+   ],
+   "answers": 6,
+   "tools": [
+    {
+     "name": "Shotcut",
+     "guide": "shotcut",
+     "answers": 5,
+     "url": "https://www.genrank.com/ko-kr/e/shotcut-2"
+    },
+    {
+     "name": "캡컷",
+     "guide": "capcut",
+     "answers": 4,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%A1%EC%BB%B7"
+    },
+    {
+     "name": "Clipchamp",
+     "guide": "clipchamp",
+     "answers": 4,
+     "url": "https://www.genrank.com/ko-kr/e/clipchamp"
+    },
+    {
+     "name": "VSDC",
+     "guide": null,
+     "answers": 4,
+     "url": "https://www.genrank.com/ko-kr/e/vsdc"
+    },
+    {
+     "name": "Kdenlive",
+     "guide": null,
+     "answers": 3,
+     "url": "https://www.genrank.com/ko-kr/e/kdenlive"
+    },
+    {
+     "name": "필모라",
+     "guide": "filmora",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/%ED%95%84%EB%AA%A8%EB%9D%BC"
+    },
+    {
+     "name": "OpenShot",
+     "guide": "openshot",
+     "answers": 2,
+     "url": "https://www.genrank.com/ko-kr/e/openshot-2"
+    },
+    {
+     "name": "곰믹스10",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EA%B3%B0%EB%AF%B9%EC%8A%A410"
+    },
+    {
+     "name": "다빈치 리졸브",
+     "guide": "davinci-resolve",
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%8B%A4%EB%B9%88%EC%B9%98-%EB%A6%AC%EC%A1%B8%EB%B8%8C"
+    },
+    {
+     "name": "로스리스컷",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EB%A1%9C%EC%8A%A4%EB%A6%AC%EC%8A%A4%EC%BB%B7"
+    },
+    {
+     "name": "캔바 (Canva)",
+     "guide": null,
+     "answers": 1,
+     "url": "https://www.genrank.com/ko-kr/e/%EC%BA%94%EB%B0%94-canva"
+    }
+   ]
+  }
+ ]
+}
