@@ -7,6 +7,8 @@ const D = window.DATA, picks = $('#picks');
 const chosen = () => D.qs.find(q => q.slug === document.querySelector('input[name=q]:checked')?.value);
 const markOf = t => D.tools.find(g => g.slug === t.guide)?.mark || 'unread';
 const paidOf = t => D.tools.find(g => g.slug === t.guide)?.paid;
+const triedOf = t => D.tools.find(g => g.slug === t.guide)?.tried;
+const from = q => `<p class="note">출처: <a href="${q ? q.url : 'https://www.genrank.com/ko-kr'}" rel="noopener">GenRank.com${q ? '의 이 질문' : ''}</a>, ${esc(D.week)} 주</p>`;
 const SAYS = { no: ['no', '워터마크가 없다고 해요'], unclear: ['ask', '워터마크 설명이 애매해요'], unstated: ['ask', '워터마크 설명이 없어요'], yes: ['yes', '무료로 쓰면 워터마크가 있대요'], unread: ['ask', '아직 알아보지 않았어요'] };
 const log = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const CLEAN = '달라진 것 없음', last = name => log().find(x => x.name === name)?.res, passed = name => last(name) === CLEAN;
@@ -15,7 +17,7 @@ const WHY = {
   'not-clip': ['연습 영상이 아닌 것 같아요', '2번에서 받은 연습 영상을 자르거나 꾸미지 말고, 그대로 저장한 파일을 넣어 주세요.'],
   unreadable: ['이 파일은 열 수 없어요', '편집 앱에서 MP4(H.264)로 저장해 다시 넣어 주세요. 확인을 못 했을 뿐, 앱에 문제가 있다는 뜻은 아니에요.']
 };
-const item = (t, q, label) => `<li><div><b>${esc(t.name)}</b>${paidOf(t) ? `<em class="ask">${esc(paidOf(t))}</em>` : `<em class="${SAYS[markOf(t)][0]}">${SAYS[markOf(t)][1]}</em>`}${passed(t.name) ? '<em class="no">이 기기에서 확인했을 때 괜찮았어요</em>' : ''}<span>AI 답 ${q.answers}개 중 ${t.answers}개에 나왔어요</span></div><button class="plain" type="button" data-use="${esc(t.name)}">${label}</button></li>`;
+const item = (t, q, label) => `<li><div><b>${esc(t.name)}</b>${paidOf(t) ? `<em class="ask">${esc(paidOf(t))}</em>` : `<em class="${SAYS[markOf(t)][0]}">${SAYS[markOf(t)][1]}</em>`}${triedOf(t) ? `<em class="no">${esc(triedOf(t))}</em>` : ''}${passed(t.name) ? '<em class="no">이 기기에서 확인했을 때 괜찮았어요</em>' : ''}<span>AI 답 ${q.answers}개 중 ${t.answers}개에 나왔어요${t.url ? `. <a href="${t.url}" rel="noopener">GenRank.com에서 보기</a>` : ''}</span></div><button class="plain" type="button" data-use="${esc(t.name)}">${label}</button></li>`;
 // Tools to try next: named for the same question, free, no problem seen on this device. Ones that passed here come first, then clear guides.
 function next(name) {
   const q = chosen(), bad = t => t.name === name || (last(t.name) && !passed(t.name));
@@ -24,7 +26,7 @@ function next(name) {
 function pick() {
   const q = chosen(); if (!q) return;
   const known = q.tools.filter(t => markOf(t) !== 'unread'), rest = q.tools.length - known.length;
-  picks.innerHTML = `<ul class="tl">${known.map(t => item(t, q, '이 앱 확인하기')).join('')}</ul><p class="note">${rest ? `아직 알아보지 않은 앱도 ${rest}개 있어요. ` : ''}<a href="${window.ROOT}questions/${q.slug}/">전체 목록과 출처 보기</a></p>`;
+  picks.innerHTML = `<ul class="tl">${known.map(t => item(t, q, '이 앱 확인하기')).join('')}</ul>${from(q)}<p class="note">${rest ? `아직 알아보지 않은 앱도 ${rest}개 있어요. ` : ''}<a href="${window.ROOT}questions/${q.slug}/">전체 목록 보기</a></p>`;
 }
 function use(name) {
   if (![...tool.options].some(o => o.value === name)) tool.add(new Option(name, name));
@@ -72,7 +74,7 @@ function show(r, name, example, blob) {
 ${look == null ? '' : `<p><button class="plain" type="button" data-look="${look}">${look.toFixed(1)}초로 가기</button></p>`}
 <h2>이제 어떻게 할까요?</h2>
 <p>${bad.length ? '저장 설정을 바꿔서 한 번 더 해 보세요. 그래도 똑같다면 편집을 시작하기 전에 다른 앱으로 바꾸는 게 빨라요.' : '위 영상을 눈으로도 한 번 확인한 뒤 편집을 시작하세요. 유료 표시가 붙은 효과나 템플릿을 쓰면 결과가 달라질 수 있어요. 쓸 계획이라면 연습 영상에 넣고 한 번 더 저장해 보세요.'}</p>
-${more.list.length ? `<h3>${more.q ? `“${esc(more.q.text)}” 질문에 AI가 추천한 다른 앱` : 'AI가 추천한 다른 앱'}</h3><ul class="tl">${more.list.map(t => item(t, more.q || { answers: ANSWERS }, '이 앱 확인하기')).join('')}</ul>` : ''}
+${more.list.length ? `<h3>${more.q ? `“${esc(more.q.text)}” 질문에 AI가 추천한 다른 앱` : 'AI가 추천한 다른 앱'}</h3><ul class="tl">${more.list.map(t => item(t, more.q || { answers: ANSWERS }, '이 앱 확인하기')).join('')}</ul>${from(more.q)}` : ''}
 <div class="row">${src ? `<a class="btn" href="${src.source}" rel="noopener">${esc(name)} 홈페이지 설명</a>` : ''}<a class="btn plain" href="${window.ROOT}tools/">앱별 워터마크 보기</a></div>`;
   if (!example) {
     try { localStorage.setItem(KEY, JSON.stringify([{ d: new Date().toLocaleDateString('sv'), name: name || '앱 안 고름', res: bad.join(', ') || (r.mark.maybe || r.audio === null ? '직접 확인 필요' : CLEAN) }, ...log()].slice(0, 20))); } catch {}
