@@ -16,7 +16,7 @@ Node 22와 ffmpeg가 필요하다. 설치할 패키지는 없다. 시험용 영�
     npm run build    dist/ 만들기
     npm run serve    http://localhost:5180
     npm run cards    공유 그림 만들기 (Chrome과 ffmpeg 필요). build 뒤에 돌리고 build를 한 번 더 한다
-    npm run says     사람이 읽고 나눈 data/ai-says.json이 받은 원본과 맞는지 검사
+    npm run says     답을 읽고 나눈 data/ai-says.json이 받은 원본과 맞는지 검사
     npm run fetch    이번 주 GenRank 데이터 받기 (.env에 GENRANK_API_KEY. `.env.example` 참고)
 
 배포할 때는 `SITE_URL`에 공개 주소를 넣고 `npm run release`를 돌린다. 주소가 없으면 멈춘다. 공유 그림과 sitemap 주소에 쓰인다.
@@ -40,6 +40,6 @@ Node 22와 ffmpeg가 필요하다. 설치할 패키지는 없다. 시험용 영�
 ## 데이터
 - 출처: GenRank.com API v2. 쓴 경로: `/runs`, `/categories`, `/categories/{key}/questions`, `/questions/results`.
 - `data/week.json`: 질문, 앱 이름, GenRank.com 페이지 주소, 답에 나온 횟수만 있다. 횟수는 우리가 셌고 GenRank 점수가 아니다. 답변 원문은 넣지 않는다.
-- `data/ai-says.json`: AI 답이 앱의 워터마크를 없다(no), 있다(yes), 그때그때 다르다(may) 중 무엇으로 말했는지. 사람이 읽고 나눴다. 답변 원문은 넣지 않는다.
-- `data/tools.json`: 앱별 홈페이지 설명 요약, 원문 주소, 읽은 날, 직접 저장해 본 결과(`tried`). 사람이 관리한다. `genrank`는 같은 앱을 가리키는 GenRank의 이름들이다.
+- `data/ai-says.json`: AI 답이 앱의 워터마크를 없다(no), 있다(yes), 그때그때 다르다(may) 중 무엇으로 말했는지. 답을 하나씩 읽고 나눴다. 답변 원문은 넣지 않는다.
+- `data/tools.json`: 앱별 홈페이지 설명 요약, 원문 주소, 읽은 날, 직접 저장해 본 결과(`tried`). 손으로 고치는 파일이다(자동으로 받지 않는다). `genrank`는 같은 앱을 가리키는 GenRank의 이름들이다.
 - 받은 원본(`data/raw/`)과 키(`.env`)는 저장소에 올리지 않는다.
