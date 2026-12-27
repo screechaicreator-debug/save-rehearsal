@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { week, link, byTry, devices, DEVICE } from '../scripts/lib/week.mjs';
+import { week, link, byTry, devices, DEVICE, moved, remember, said } from '../scripts/lib/week.mjs';
 const A = { id: 'a', name: '가 도구' }, B = { id: 'b', name: '나 도구' };
 const ans = (entities, o = {}) => ({ status: 'ok', week_start: '2026-01-04', entities, response_text: 'SECRET', ...o });
 const bulk = (responses, w = '2026-01-04') => ({ results: [{ week_start: w, question: { slug: 'q-1', text: '질문', categories: ['cat'] },
@@ -32,4 +32,21 @@ test('every guide says which devices it runs on and where that was read', () => 
   assert.match(onChecked, /^\d{4}-\d\d-\d\d$/);
   for (const t of tools) { assert.ok(t.on.length && t.on.every(k => DEVICE[k]), t.slug); assert.match(t.onSource, /^https:/, t.slug); }
   assert.equal(devices({ on: ['mac', 'ios'] }), '맥, 아이폰');
+});
+
+test('says what changed since last week, only when both weeks hold as many answers', () => {
+  const w = { week_start: '2026-01-11', answers: 6, tools: [{ name: '가', answers: 5 }, { name: '나', answers: 3 }], last: { week_start: '2026-01-04', answers: 6, tools: { 가: 1, 나: 2, 다: 2 } } };
+  assert.deepEqual(moved(w).map(m => [m.name, m.was, m.now]), [['가', 1, 5], ['다', 2, 0]]);
+  assert.deepEqual(moved({ ...w, last: { ...w.last, answers: 5 } }), []); assert.deepEqual(moved({ ...w, last: undefined }), []);
+  assert.deepEqual(remember(w), { week_start: '2026-01-11', answers: 6, tools: { 가: 5, 나: 3 } });
+});
+test('counts what the answers said, and never shows a reading of another week', () => {
+  const w = { week_start: '2026-01-11', tools: [{ guide: 't', answers: 4 }] }, s = { week: '2026-01-11', rows: [['t', 'q', 'a', 'no'], ['t', 'q', 'b', 'yes'], ['x', 'q', 'a', 'may']] }, r = said('t', s, w);
+  assert.deepEqual([r.no, r.yes, r.may, r.spoke, r.silent, r.split], [1, 1, 0, 2, 2, true]);
+  assert.equal(said('t', { ...s, week: '2026-01-04' }, w), null);
+});
+test('the published readings are from the published week and fit its counts', () => {
+  const s = JSON.parse(readFileSync('data/ai-says.json', 'utf8')), w = JSON.parse(readFileSync('data/week.json', 'utf8'));
+  if (s.week === w.week_start) for (const slug of new Set(s.rows.map(r => r[0]))) assert.ok(said(slug, s, w).silent >= 0, slug);
+  assert.ok(s.rows.every(r => r.length === 4)); // slugs and one word only, never answer text
 });

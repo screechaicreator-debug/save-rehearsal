@@ -41,3 +41,22 @@ export const devices = t => (t?.on || []).map(k => DEVICE[k]).join(', ');
 const ORDER = { no: 0, unclear: 1, unstated: 1, unread: 2, yes: 3 };
 export const markOf = (tool, guides) => guides.find(g => g.slug === tool.guide)?.mark || 'unread';
 export const byTry = (tools, guides) => [...tools].sort((a, b) => ORDER[markOf(a, guides)] - ORDER[markOf(b, guides)] || b.answers - a.answers);
+
+// Last week's counts, kept inside week.json so the site can show what changed.
+export const remember = w => ({ week_start: w.week_start, answers: w.answers, tools: Object.fromEntries(w.tools.map(t => [t.name, t.answers])) });
+// Tools named in at least two more or two fewer answers than the week before. Empty when the two weeks do not hold the same number of answers.
+export function moved(w) {
+  if (!w.last || w.last.answers !== w.answers) return [];
+  const now = Object.fromEntries(w.tools.map(t => [t.name, t.answers])), names = new Set([...Object.keys(now), ...Object.keys(w.last.tools)]);
+  return [...names].map(name => ({ name, was: w.last.tools[name] || 0, now: now[name] || 0 })).filter(m => Math.abs(m.now - m.was) >= 2)
+    .sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was) || b.now - a.now);
+}
+
+// What the AI answers said about one tool's watermark (data/ai-says.json, read by a person). null when that reading is from another week.
+export const SAID = { no: '없다', yes: '있다', may: '그때그때 다르다' };
+export function said(slug, says, w) {
+  if (says.week !== w.week_start) return null;
+  const rows = says.rows.filter(r => r[0] === slug), n = v => rows.filter(r => r[3] === v).length, named = w.tools.find(t => t.guide === slug)?.answers || 0;
+  const c = { no: n('no'), yes: n('yes'), may: n('may') };
+  return { ...c, named, spoke: rows.length, silent: named - rows.length, split: [c.no, c.yes, c.may].filter(Boolean).length > 1, rows };
+}

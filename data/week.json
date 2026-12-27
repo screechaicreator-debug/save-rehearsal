@@ -773,5 +773,46 @@
     }
    ]
   }
- ]
+ ],
+ "last": {
+  "week_start": "2026-12-20",
+  "answers": 36,
+  "tools": {
+   "캡컷": 32,
+   "다빈치 리졸브": 19,
+   "필모라": 15,
+   "브루": 12,
+   "Adobe Premiere Pro": 11,
+   "Clipchamp": 10,
+   "iMovie": 10,
+   "Shotcut": 8,
+   "Final Cut Pro": 6,
+   "VLLO": 5,
+   "VSDC": 5,
+   "키네마스터": 4,
+   "캔바 (Canva)": 3,
+   "InShot": 3,
+   "Movavi Video Editor": 3,
+   "곰믹스": 2,
+   "로스리스컷": 2,
+   "Kapwing": 2,
+   "OpenShot": 2,
+   "VEED": 2,
+   "VN": 2,
+   "곰믹스 맥스": 1,
+   "곰믹스10": 1,
+   "라이트컷 스튜디오": 1,
+   "Adobe After Effects": 1,
+   "Adobe Premiere (휴대폰 앱)": 1,
+   "Avidemux": 1,
+   "Descript": 1,
+   "Filmora Mobile": 1,
+   "Heimlog": 1,
+   "Kdenlive": 1,
+   "Kling AI": 1,
+   "Resolve Studio": 1,
+   "SubtitleKit": 1,
+   "YouTube 자동 자막": 1
+  }
+ }
 }

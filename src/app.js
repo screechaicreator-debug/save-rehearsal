@@ -29,14 +29,20 @@ function next(name) {
 }
 function pick() {
   const q = chosen(); if (!q) return;
+  if (!q.tools.length) { picks.innerHTML = '<p class="verdict look">이번 주 답에는 앱 이름이 없었어요. 다른 질문을 눌러 보거나 위에서 앱을 직접 골라 주세요.</p>'; return; }
   const known = q.tools.filter(t => markOf(t) !== 'unread'), rest = q.tools.length - known.length;
   picks.innerHTML = `<ul class="tl">${known.map(t => item(t, q, '이 앱 확인하기')).join('')}</ul>${from(q)}<p class="note">${rest ? `아직 알아보지 않은 앱도 ${rest}개 있어요. ` : ''}<a href="${window.ROOT}questions/${q.slug}/">전체 목록 보기</a></p>`;
+}
+// First screen: one card per tool, all of them already in the page.
+function card(slug) {
+  document.querySelectorAll('[data-app]').forEach(a => { a.hidden = a.dataset.app !== slug; });
+  document.querySelectorAll('[data-show]').forEach(b => { const on = b.dataset.show === slug; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
 }
 function use(name) {
   if (![...tool.options].some(o => o.value === name)) tool.add(new Option(name, name));
   tool.value = name; named(); $('#save').scrollIntoView({ block: 'start' }); tool.focus({ preventScroll: true });
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (b) use(b.dataset.use); const l = e.target.closest('[data-look]'), v = $('video.mine'); if (l && v) { v.pause(); v.currentTime = +l.dataset.look; v.scrollIntoView({ block: 'center' }); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (b) use(b.dataset.use); const s = e.target.closest('[data-show]'); if (s) card(s.dataset.show); const l = e.target.closest('[data-look]'), v = $('video.mine'); if (l && v) { v.pause(); v.currentTime = +l.dataset.look; v.scrollIntoView({ block: 'center' }); } });
 document.querySelectorAll('input[name=q]').forEach(i => i.addEventListener('change', pick));
 const named = () => { $('#appname').textContent = tool.value && tool.value !== '다른 앱' ? tool.value : '편집 앱'; };
 tool.addEventListener('change', named);
@@ -79,22 +85,33 @@ ${look == null ? '' : `<p><button class="plain" type="button" data-look="${look}
 <h2>이제 어떻게 할까요?</h2>
 <p>${bad.length ? '저장 설정을 바꿔서 한 번 더 해 보세요. 그래도 똑같다면 편집을 시작하기 전에 다른 앱으로 바꾸는 게 빨라요.' : '위 영상을 눈으로도 한 번 확인한 뒤 편집을 시작하세요. 유료 표시가 붙은 효과나 템플릿을 쓰면 결과가 달라질 수 있어요. 쓸 계획이라면 연습 영상에 넣고 한 번 더 저장해 보세요.'}</p>
 ${more.list.length ? `<h3>${more.q ? `“${esc(more.q.text)}” 질문에 AI가 추천한 다른 앱` : 'AI가 추천한 다른 앱'}</h3><ul class="tl">${more.list.map(t => item(t, more.q || { answers: ANSWERS }, '이 앱 확인하기')).join('')}</ul>${from(more.q)}` : ''}
-<div class="row">${src ? `<a class="btn" href="${src.source}" rel="noopener">${esc(name)} 홈페이지 설명</a>` : ''}<a class="btn plain" href="${window.ROOT}tools/">앱별 워터마크 보기</a></div>`;
+<div class="row">${src ? `<a class="btn" href="${src.source}" rel="noopener">${esc(name)} 홈페이지 설명</a>` : ''}${example ? '' : '<button class="plain" type="button" id="share">결과 알려 주기</button>'}<a class="btn plain" href="${window.ROOT}tools/">앱별 워터마크 보기</a></div>`;
+  if (!example) $('#share').addEventListener('click', e => share(e.target, `${name && name !== '다른 앱' ? name + '에서' : '편집 앱에서'} 5초 영상을 저장해 봤어요: ${bad.join(', ') || (r.mark.maybe || r.audio === null ? '직접 확인이 필요해요' : '달라진 점을 찾지 못했어요')}`));
   if (!example) {
     try { localStorage.setItem(KEY, JSON.stringify([{ d: new Date().toLocaleDateString('sv'), name: name || '앱 안 고름', res: bad.join(', ') || (r.mark.maybe || r.audio === null ? '직접 확인 필요' : CLEAN) }, ...log()].slice(0, 20))); } catch {}
     past();
   }
 }
+// Only words are shared, never the video.
+async function share(b, text) {
+  const url = location.origin + window.ROOT;
+  try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = '복사했어요'; } }
+  catch (e) { if (e.name !== 'AbortError') b.textContent = '복사하지 못했어요'; }
+}
+const daysSince = d => Math.floor((Date.now() - new Date(d + 'T00:00:00')) / 864e5);
+// The latest check of each tool. Apps update, so after 30 days it suggests checking again.
 function past() {
-  const l = log(); $('#past').hidden = !l.length;
-  $('#pastRows').innerHTML = l.map(x => `<tr><td>${esc(x.d)}</td><td>${esc(x.name)}</td><td>${esc(x.res)}</td></tr>`).join('');
+  const l = log().filter((x, i, a) => a.findIndex(y => y.name === x.name) === i); $('#past').hidden = !l.length;
+  $('#pastRows').innerHTML = l.map(x => { const n = daysSince(x.d), ok = x.res === CLEAN; return `<li><div><b>${esc(x.name)}</b><em class="${ok ? 'no' : x.res === '직접 확인 필요' ? 'ask' : 'yes'}">${esc(x.res)}</em><span>${n > 0 ? `${n}일 전` : '오늘'} 확인${n >= 30 ? '. 앱이 업데이트됐을 수 있으니 다시 해 보세요' : ''}</span></div>${x.name === '앱 안 고름' ? '' : `<button class="plain" type="button" data-use="${esc(x.name)}">다시 확인</button>`}</li>`; }).join('');
 }
 let run = 0;
 async function check(blob, example) {
   const id = ++run, name = example ? '' : tool.value; // the tool chosen when the check starts
   out.hidden = false; out.innerHTML = '<div class="verdict"><h2>확인하고 있어요 <span id="pc">0</span>%</h2></div>';
   out.scrollIntoView({ block: 'start' });
-  const r = await analyze(blob, p => { if (id === run && $('#pc')) $('#pc').textContent = Math.round(p * 100); });
+  const slow = setTimeout(() => { if (id === run && $('#pc')) out.firstElementChild.insertAdjacentHTML('beforeend', '<p>조금 오래 걸리고 있어요. 영상이 길거나 크면 그럴 수 있어요. 이 화면을 켜 둔 채로 기다려 주세요.</p>'); }, 8000);
+  let r; try { r = await analyze(blob, p => { if (id === run && $('#pc')) $('#pc').textContent = Math.round(p * 100); }); } catch { r = { ok: false, reason: 'unreadable' }; }
+  clearTimeout(slow);
   if (id === run) { window.LAST = r; show(r, name, example, blob); }
 }
 window.check = check;
@@ -103,12 +120,21 @@ file.addEventListener('change', () => file.files[0] && check(file.files[0]));
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('on'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) check(f); });
+const say = (h, p) => { out.hidden = false; out.innerHTML = `<div class="verdict look"><h2>${h}</h2><p>${p}</p></div>`; out.scrollIntoView({ block: 'start' }); };
+let loading = false;
 $('#example').addEventListener('click', async () => {
-  try { const q = await fetch(window.ROOT + 'example.mp4'); if (!q.ok) throw 0; check(await q.blob(), true); }
-  catch { out.hidden = false; out.innerHTML = '<div class="verdict look"><h2>예시 영상을 불러오지 못했어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요.</p></div>'; }
+  if (loading) return; loading = true;
+  const id = ++run, stop = new AbortController(), late = setTimeout(() => { if (id === run) say('예시 영상을 받고 있어요', '인터넷이 느린 것 같아요. 조금만 기다려 주세요.'); }, 2000), end = setTimeout(() => stop.abort(), 20000);
+  try { const q = await fetch(window.ROOT + 'example.mp4', { signal: stop.signal }); if (!q.ok) throw 0; const b = await q.blob(); if (id === run) check(b, true); }
+  catch { if (id === run) say('예시 영상을 불러오지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  finally { clearTimeout(late); clearTimeout(end); loading = false; }
 });
+// The weekly data is fetched before each build. When a new week could not be fetched, say how old the numbers are.
+if (daysSince(D.week) > 9) { $('#stale').hidden = false; $('#stale').textContent = `새로운 주의 AI 추천 자료를 아직 받지 못했어요. 지금 보이는 숫자는 ${D.week} 주 자료예요. 영상 확인은 그대로 쓸 수 있어요.`; }
+const TIP = { ios: '아이폰에서는 영상이 "파일" 앱에 저장돼요. 파일을 열고 공유 버튼에서 "비디오 저장"을 누르면 사진첩에 들어가요.', android: '안드로이드에서는 영상이 "다운로드" 폴더에 저장돼요. 편집 앱에서 다운로드 폴더를 열어 고르세요.' };
+if (TIP[HERE]) { $('#tip').hidden = false; $('#tip').textContent = TIP[HERE]; }
 $('#wipe').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch {} past(); });
 const P = new URLSearchParams(location.search), wantQ = P.get('q'), want = P.get('tool');
-const radio = [...document.querySelectorAll('input[name=q]')].find(i => i.value === wantQ); if (radio) { radio.checked = true; pick(); }
-if (want) { const n = D.tools.find(t => t.slug === want)?.name || D.all.find(t => t.name === want)?.name; if (n) use(n); }
+const radio = [...document.querySelectorAll('input[name=q]')].find(i => i.value === wantQ); if (radio) { $('#ask').open = true; radio.checked = true; pick(); }
+if (want) { card($(`[data-app="${CSS.escape(want)}"]`) ? want : $('[data-app]').dataset.app); const n = D.tools.find(t => t.slug === want)?.name || D.all.find(t => t.name === want)?.name; if (n) use(n); }
 past();

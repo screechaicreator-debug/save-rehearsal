@@ -9,6 +9,7 @@
     "cards": "node scripts/make-cards.mjs",
     "serve": "node scripts/serve.mjs",
     "fetch": "node --env-file=.env scripts/fetch-week.mjs",
+    "says": "node scripts/check-says.mjs",
     "test": "node --test"
   }
 }
