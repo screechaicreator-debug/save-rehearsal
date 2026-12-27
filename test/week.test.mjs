@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { week, link, byTry } from '../scripts/lib/week.mjs';
+import { readFileSync } from 'node:fs';
+import { week, link, byTry, devices, DEVICE } from '../scripts/lib/week.mjs';
 const A = { id: 'a', name: '가 도구' }, B = { id: 'b', name: '나 도구' };
 const ans = (entities, o = {}) => ({ status: 'ok', week_start: '2026-01-04', entities, response_text: 'SECRET', ...o });
 const bulk = (responses, w = '2026-01-04') => ({ results: [{ week_start: w, question: { slug: 'q-1', text: '질문', categories: ['cat'] },
@@ -25,4 +26,10 @@ test('merges spellings of one tool and still counts an answer once', () => {
 test('tries clear guides first and tools with a stated watermark last', () => {
   const g = [{ slug: 'y', mark: 'yes' }, { slug: 'n', mark: 'no' }, { slug: 'u', mark: 'unclear' }];
   assert.deepEqual(byTry([{ guide: 'y', answers: 6 }, { guide: null, answers: 5 }, { guide: 'u', answers: 1 }, { guide: 'n', answers: 1 }], g).map(t => t.guide), ['n', 'u', null, 'y']);
+});
+test('every guide says which devices it runs on and where that was read', () => {
+  const { tools, onChecked } = JSON.parse(readFileSync('data/tools.json', 'utf8'));
+  assert.match(onChecked, /^\d{4}-\d\d-\d\d$/);
+  for (const t of tools) { assert.ok(t.on.length && t.on.every(k => DEVICE[k]), t.slug); assert.match(t.onSource, /^https:/, t.slug); }
+  assert.equal(devices({ on: ['mac', 'ios'] }), '맥, 아이폰');
 });

@@ -8,6 +8,10 @@ const chosen = () => D.qs.find(q => q.slug === document.querySelector('input[nam
 const markOf = t => D.tools.find(g => g.slug === t.guide)?.mark || 'unread';
 const paidOf = t => D.tools.find(g => g.slug === t.guide)?.paid;
 const triedOf = t => D.tools.find(g => g.slug === t.guide)?.tried;
+const guideOf = t => D.tools.find(g => g.slug === t.guide);
+// The device this page is open on. Unknown devices get no reordering. iPads call themselves Macs, so touch decides.
+const HERE = (u => /Android/.test(u) ? 'android' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'ios' : /Windows/.test(u) ? 'win' : /Macintosh/.test(u) ? 'mac' : '')(navigator.userAgent);
+const here = t => !HERE || !!guideOf(t)?.on?.includes(HERE);
 const from = q => `<p class="note">출처: <a href="${q ? q.url : 'https://www.genrank.com/ko-kr'}" rel="noopener">GenRank.com${q ? '의 이 질문' : ''}</a>, ${esc(D.week)} 주</p>`;
 const SAYS = { no: ['no', '워터마크가 없다고 해요'], unclear: ['ask', '워터마크 설명이 애매해요'], unstated: ['ask', '워터마크 설명이 없어요'], yes: ['yes', '무료로 쓰면 워터마크가 있대요'], unread: ['ask', '아직 알아보지 않았어요'] };
 const log = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
@@ -17,11 +21,11 @@ const WHY = {
   'not-clip': ['연습 영상이 아닌 것 같아요', '2번에서 받은 연습 영상을 자르거나 꾸미지 말고, 그대로 저장한 파일을 넣어 주세요.'],
   unreadable: ['이 파일은 열 수 없어요', '편집 앱에서 MP4(H.264)로 저장해 다시 넣어 주세요. 확인을 못 했을 뿐, 앱에 문제가 있다는 뜻은 아니에요.']
 };
-const item = (t, q, label) => `<li><div><b>${esc(t.name)}</b>${paidOf(t) ? `<em class="ask">${esc(paidOf(t))}</em>` : `<em class="${SAYS[markOf(t)][0]}">${SAYS[markOf(t)][1]}</em>`}${triedOf(t) ? `<em class="no">${esc(triedOf(t))}</em>` : ''}${passed(t.name) ? '<em class="no">이 기기에서 확인했을 때 괜찮았어요</em>' : ''}<span>AI 답 ${q.answers}개 중 ${t.answers}개에 나왔어요${t.url ? `. <a href="${t.url}" rel="noopener">GenRank.com에서 보기</a>` : ''}</span></div><button class="plain" type="button" data-use="${esc(t.name)}">${label}</button></li>`;
-// Tools to try next: named for the same question, free, no problem seen on this device. Ones that passed here come first, then clear guides.
+const item = (t, q, label) => `<li><div><b>${esc(t.name)}</b>${paidOf(t) ? `<em class="ask">${esc(paidOf(t))}</em>` : `<em class="${SAYS[markOf(t)][0]}">${SAYS[markOf(t)][1]}</em>`}${triedOf(t) ? `<em class="no">${esc(triedOf(t))}</em>` : ''}${passed(t.name) ? '<em class="no">이 기기에서 확인했을 때 괜찮았어요</em>' : ''}${guideOf(t)?.devices ? `<span>${guideOf(t).devices}에서 써요</span>` : ''}<span>AI 답 ${q.answers}개 중 ${t.answers}개에 나왔어요${t.url ? `. <a href="${t.url}" rel="noopener">GenRank.com에서 보기</a>` : ''}</span></div><button class="plain" type="button" data-use="${esc(t.name)}">${label}</button></li>`;
+// Tools to try next: named for the same question, free, no problem seen on this device. Ones that run on this device come first, then ones that passed here, then clear guides.
 function next(name) {
   const q = chosen(), bad = t => t.name === name || (last(t.name) && !passed(t.name));
-  return { q, list: (q ? q.tools : D.all).filter(t => !bad(t) && !paidOf(t) && !['unread', 'yes'].includes(markOf(t))).sort((a, b) => passed(b.name) - passed(a.name)).slice(0, 3) };
+  return { q, list: (q ? q.tools : D.all).filter(t => !bad(t) && !paidOf(t) && !['unread', 'yes'].includes(markOf(t))).sort((a, b) => here(b) - here(a) || passed(b.name) - passed(a.name)).slice(0, 3) };
 }
 function pick() {
   const q = chosen(); if (!q) return;

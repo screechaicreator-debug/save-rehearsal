@@ -33,6 +33,10 @@ export function week(bulk, known = []) {
   return { source: 'GenRank.com', week_start: weeks[0], answers, tools: list(total), questions };
 }
 
+// Devices a tool runs on, in plain words. Keys are the ones in data/tools.json.
+export const DEVICE = { win: '윈도우', mac: '맥', ios: '아이폰', android: '안드로이드' };
+export const devices = t => (t?.on || []).map(k => DEVICE[k]).join(', ');
+
 // What to try first: guides that promise no watermark, then the unclear ones, then unread, then guides that say there is one.
 const ORDER = { no: 0, unclear: 1, unstated: 1, unread: 2, yes: 3 };
 export const markOf = (tool, guides) => guides.find(g => g.slug === tool.guide)?.mark || 'unread';
