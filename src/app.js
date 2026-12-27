@@ -191,4 +191,5 @@ const P = new URLSearchParams(location.search), wantQ = P.get('q'), want = P.get
 const radio = [...document.querySelectorAll('input[name=q]')].find(i => i.value === wantQ); if (radio) { $('#ask').open = true; radio.checked = true; pick(); }
 if (want) { card($(`[data-app="${CSS.escape(want)}"]`) ? want : $('[data-app]').dataset.app); const n = D.tools.find(t => t.slug === want)?.name || D.all.find(t => t.name === want)?.name; if (n) use(n); }
 past();
-preview();
+// A file chosen before this script was ready is checked now. Otherwise the example runs.
+const early = [file, $('#file2')].find(f => f.files[0]); if (early) check(early.files[0]); else preview();
