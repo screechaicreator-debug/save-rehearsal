@@ -52,7 +52,7 @@ export function moved(w) {
     .sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was) || b.now - a.now);
 }
 
-// What the AI answers said about one tool's watermark (data/ai-says.json, read by a person). null when that reading is from another week.
+// What the AI answers said about one tool's watermark (data/ai-says.json, read answer by answer). null when that reading is from another week.
 export const SAID = { no: '없다', yes: '있다', may: '그때그때 다르다' };
 export function said(slug, says, w) {
   if (says.week !== w.week_start) return null;

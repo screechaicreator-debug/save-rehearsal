@@ -131,6 +131,7 @@ async function sound(blob) {
 }
 
 /** Reads a video file in the browser. Nothing leaves the device. */
+// onProgress(share done, canvas with the frame just read, true when something was added to it, number of frames)
 export async function analyze(blob, onProgress = () => {}) {
   const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto';
@@ -152,7 +153,7 @@ export async function analyze(blob, onProgress = () => {}) {
       const f = readFrame(g.getImageData(0, 0, GRID.w, GRID.h).data);
       frames.push({ t, ...f });
       if (f.isClip && f.cells.size > most) { most = f.cells.size; shot = cv.toDataURL('image/png'); } // the frame that shows the mark best
-      onProgress((i + 1) / times.length);
+      onProgress((i + 1) / times.length, cv, !f.isClip || f.cells.size > 0, times.length);
     }
     return { ...judge({ width, height, duration, frames, audio: await sound(blob) }), duration, shot };
   } catch { return { ok: false, reason: 'unreadable' }; }

@@ -46,3 +46,5 @@ vf(T + 'other-sound.mp4', 'null', '-af', 'aeval=0.05*sin(5655*t):c=same');
 vf(T + 'half-sound.mp4', 'null', '-af', "volume=0:enable='gte(t,2)'");
 // Example shown on the site. Clearly our own fake mark, not any vendor's.
 vf('static/example.mp4', text('예시 워터마크', 58, 0.6, 'w-tw-60', 'h-th-50') + ',scale=1280:720');
+// The same example as a still, for the first screen before the check has run.
+ff('-ss', '2', '-i', 'static/example.mp4', '-frames:v', '1', '-vf', 'scale=960:540', '-q:v', '3', 'static/example.jpg');
