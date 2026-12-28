@@ -30,5 +30,14 @@
     ["vrew", "creative-videoediting-best-general-2", "serpapi/google-ai-overview", "may"],
     ["vrew", "video-editing-software-beginners-ko", "serpapi/google-ai-overview", "may"],
     ["filmora", "creative-videoediting-best-general-3", "google/gemini-3.5-flash-lite", "yes"]
+  ],
+  "paid": [
+    ["filmora", "video-editing-software-ko", "anthropic/claude-haiku-5.5"],
+    ["filmora", "video-editing-software-offers-value-money-ko", "anthropic/claude-haiku-5.5"],
+    ["filmora", "video-editing-software-offers-value-money-ko", "google/gemini-3.5-flash-lite"],
+    ["filmora", "video-editing-software-offers-value-money-ko", "serpapi/google-ai-overview"],
+    ["filmora", "video-editing-software-offers-value-money-ko", "serpapi/naver-ai-mode"],
+    ["filmora", "creative-videoediting-best-general-2", "serpapi/naver-ai-mode"],
+    ["filmora", "video-editing-software-beginners-ko", "anthropic/claude-haiku-5.5"]
   ]
 }

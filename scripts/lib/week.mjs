@@ -58,5 +58,14 @@ export function said(slug, says, w) {
   if (says.week !== w.week_start) return null;
   const rows = says.rows.filter(r => r[0] === slug), n = v => rows.filter(r => r[3] === v).length, named = w.tools.find(t => t.guide === slug)?.answers || 0;
   const c = { no: n('no'), yes: n('yes'), may: n('may') };
-  return { ...c, named, spoke: rows.length, silent: named - rows.length, split: [c.no, c.yes, c.may].filter(Boolean).length > 1, rows };
+  const paid = (says.paid || []).filter(r => r[0] === slug).length; // answers that name a price but not the watermark
+  return { ...c, named, paid, spoke: rows.length, silent: named - rows.length, split: [c.no, c.yes, c.may].filter(Boolean).length > 1, rows };
 }
+// For the result screen: how many answers named this app without a word about its watermark. null when that is not most of them.
+export function heard(slug, says, w) {
+  const r = said(slug, says, w), url = w.tools.find(t => t.guide === slug)?.url;
+  return r && url && r.silent * 2 > r.named ? { named: r.named, silent: r.silent, url } : null;
+}
+// The app whose own page says free videos carry a watermark, while more than half of the answers naming it leave that out. Most answers left out first.
+export const quiet = (tools, says, w) => tools.filter(t => t.mark === 'yes' && t.level === 'stated' && !t.paid).map(t => ({ t, r: said(t.slug, says, w) }))
+  .filter(x => x.r && x.r.silent * 2 > x.r.named).sort((a, b) => b.r.silent - a.r.silent)[0] || null;

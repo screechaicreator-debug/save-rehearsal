@@ -61,7 +61,7 @@ select{font:inherit;padding:10px 14px;min-height:52px;border:2px solid #6b7180;b
 .drop b{display:block;font-size:20px}.drop span{color:var(--soft);font-size:15px}
 /* saving again without the watermark */
 .fix{border:2px solid #6b7180;border-radius:18px;padding:20px 22px;margin:0 0 22px}.fix h2{margin:0 0 14px}.fixtool{display:block;margin-bottom:16px}.fixtool span{display:block;font-size:15px;color:var(--soft);margin-bottom:6px}
-.fixsay{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.4;margin:0 0 10px}.fixsay.cannot{color:var(--warn)}.fixsteps{margin:0 0 14px;padding-left:24px}.fixsteps li{margin-bottom:6px;padding-left:4px}.fixsteps li::marker{font-weight:800}.fix .note:last-child{margin:0}.fix .row{margin-top:18px}.fix #toOthers{order:-1}
+.fixsay{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.4;margin:0 0 10px}.fixsay.cannot{color:var(--warn)}.fixsteps{margin:0 0 14px;padding-left:24px}.fixsteps li{margin-bottom:6px;padding-left:4px}.fixsteps li::marker{font-weight:800}.fix .note:last-child{margin:0}.fix .row{margin-top:18px}.fix #toOthers{order:-1}.heard{border-top:1px solid var(--line);padding-top:14px;margin:16px 0 0}.heard span{display:block;font-size:15px;color:var(--soft)}
 /* app lists */
 .tl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}.tl li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--line);border-radius:14px}
 .tl b{display:block;font-size:18px}.tl span{display:block;font-size:15px;color:var(--soft)}.tl em{display:block;font-style:normal;font-size:15px;font-weight:700;margin:2px 0}

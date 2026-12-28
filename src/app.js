@@ -1,5 +1,5 @@
 import { analyze, GRID } from './analyze.js';
-import { fixHtml } from './fix.js';
+import { fixHtml, heardHtml } from './fix.js';
 const $ = s => document.querySelector(s);
 const out = $('#out'), tool = $('#tool'), file = $('#file'), drop = $('#drop');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -52,7 +52,7 @@ const others = name => { const more = next(name); return more.list.length ? `<h3
 // Shown only when something was added to the video: how to save again without it, for the app that was used.
 function fill(name) {
   const t = D.tools.find(t => t.name === name), o = $('#others').children.length;
-  $('#fixBody').innerHTML = fixHtml(t, esc); $('#toOthers').hidden = !(t?.fix && !t.fix.free && o); $('#again')?.classList.toggle('plain', !!(t?.fix && !t.fix.free));
+  $('#fixBody').innerHTML = fixHtml(t, esc) + heardHtml(t, D.week, esc); $('#toOthers').hidden = !(t?.fix && !t.fix.free && o); $('#again')?.classList.toggle('plain', !!(t?.fix && !t.fix.free));
 }
 const boxes = r => {
   const cols = GRID.w / GRID.cell, rows = GRID.h / GRID.cell;

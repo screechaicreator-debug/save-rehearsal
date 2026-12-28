@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { week, link, byTry, devices, DEVICE, moved, remember, said } from '../scripts/lib/week.mjs';
+import { week, link, byTry, devices, DEVICE, moved, remember, said, quiet, heard } from '../scripts/lib/week.mjs';
 const A = { id: 'a', name: '가 도구' }, B = { id: 'b', name: '나 도구' };
 const ans = (entities, o = {}) => ({ status: 'ok', week_start: '2026-01-04', entities, response_text: 'SECRET', ...o });
 const bulk = (responses, w = '2026-01-04') => ({ results: [{ week_start: w, question: { slug: 'q-1', text: '질문', categories: ['cat'] },
@@ -49,4 +49,18 @@ test('the published readings are from the published week and fit its counts', ()
   const s = JSON.parse(readFileSync('data/ai-says.json', 'utf8')), w = JSON.parse(readFileSync('data/week.json', 'utf8'));
   if (s.week === w.week_start) for (const slug of new Set(s.rows.map(r => r[0]))) assert.ok(said(slug, s, w).silent >= 0, slug);
   assert.ok(s.rows.every(r => r.length === 4)); // slugs and one word only, never answer text
+});
+test('points at an app only when its own page states a watermark and most answers leave that out', () => {
+  const w = { week_start: 'a', tools: [{ guide: 't', answers: 4 }, { guide: 'u', answers: 9 }] }, g = { slug: 't', mark: 'yes', level: 'stated' }, s = { week: 'a', rows: [['t', 'q', 'a', 'yes']], paid: [['t', 'q', 'b']] };
+  const x = quiet([g, { slug: 'u', mark: 'yes', level: 'inferred' }], s, w);
+  assert.deepEqual([x.t.slug, x.r.named, x.r.silent, x.r.paid], ['t', 4, 3, 1]);
+  assert.equal(quiet([g], { ...s, rows: ['a', 'b'].map(a => ['t', 'q', a, 'yes']) }, w), null); // half said it
+  assert.equal(quiet([{ ...g, mark: 'no' }], s, w), null); assert.equal(quiet([{ ...g, paid: 'x' }], s, w), null); assert.equal(quiet([g], { ...s, week: 'b' }, w), null);
+});
+test('the result screen tells what the answers left out only when most of them did', () => {
+  const w = { week_start: 'a', tools: [{ guide: 't', answers: 4, url: 'https://g/t' }, { guide: 'n', answers: 4 }] }, s = { week: 'a', rows: [['t', 'q', 'a', 'may']] };
+  assert.deepEqual(heard('t', s, w), { named: 4, silent: 3, url: 'https://g/t' });
+  assert.equal(heard('t', { ...s, rows: ['a', 'b'].map(a => ['t', 'q', a, 'no']) }, w), null); // half said it
+  assert.equal(heard('n', s, w), null); // no GenRank.com page to point at
+  assert.equal(heard('x', s, w), null); assert.equal(heard('t', { ...s, week: 'b' }, w), null); // not named, or read from another week
 });
